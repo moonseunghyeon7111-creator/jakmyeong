@@ -80,9 +80,15 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 </style>
 <main class="wrap">
 <style>
-.tabs{display:flex;gap:6px;margin:6px 0 0;border-bottom:2px solid var(--line)}
+.tabs{display:flex;gap:6px;margin:6px 0 0;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:20;background:var(--bg)}
 .tabs button{flex:1;min-height:50px;border:0;background:none;font:900 18px "Noto Serif KR",serif;color:var(--mute);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
 .tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pills button{min-height:48px;padding:0 20px;border-radius:99px;border:1.5px solid light-dark(#e2dccd,#3a3e48);background:light-dark(#faf8f3,#1d2027);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}
+.pills button[aria-pressed=true]{background:light-dark(#2b6a4d,#3f8f69);border-color:transparent;color:#fff}
+.vtag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:light-dark(#e3efe8,#24382e);color:light-dark(#2b6a4d,#8fd0ae)}
+.backbar{position:sticky;top:56px;z-index:15;margin:10px 0}
+.backbar button{width:100%;min-height:50px;border-radius:12px;border:0;background:light-dark(#2b6a4d,#3f8f69);color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
 .eq2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dolc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .dolc button{min-width:48px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 20px "Noto Serif KR",serif;cursor:pointer;color:var(--ink)}
@@ -91,13 +97,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 <div class="tabs" id="tabs" role="group" aria-label="기능 선택"><button type="button" data-v="gam" aria-pressed="true">이름 감명</button><button type="button" data-v="jak" aria-pressed="false">작명 (이름 짓기)</button></div>
 <section class="card" aria-labelledby="h-in">
   <h2 id="h-in">손님 정보</h2>
-  <div class="grid2">
-    <div><label class="f" for="sur">성 (한글)</label><input id="sur" maxlength="2" placeholder="김" autocomplete="off"></div>
-    <div id="givw"><label class="f" for="giv">이름 (한글)</label><input id="giv" maxlength="3" placeholder="현진" autocomplete="off"></div>
-  </div>
-  <div id="pick"></div>
-
-  <label class="f">생년월일</label>
+  <label class="f" style="margin-top:0">생년월일 (사주)</label>
   <div class="seg" id="cal"><button type="button" data-v="solar" aria-pressed="true">양력</button><button type="button" data-v="lunar" aria-pressed="false">음력</button></div>
   <div class="grid3" style="margin-top:8px">
     <input id="by" inputmode="numeric" placeholder="년 (예: 1985)" aria-label="출생 년도">
@@ -112,6 +112,12 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
   <div id="tbranch" hidden style="margin-top:8px"><select id="branch" aria-label="태어난 시"></select></div>
   <p class="mute" id="silabel" style="margin:6px 0 0"></p>
 
+  <div class="grid2">
+    <div><label class="f" for="sur">성 (한글)</label><input id="sur" maxlength="2" placeholder="김" autocomplete="off"></div>
+    <div id="givw"><label class="f" for="giv">이름 (한글)</label><input id="giv" maxlength="3" placeholder="현진" autocomplete="off"></div>
+  </div>
+  <div id="pick"></div>
+
   <details style="margin-top:10px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">감명 기준 설정</summary>
     <label class="f">발음오행 기준</label>
     <div class="seg" id="std"><button type="button" data-v="haerye" aria-pressed="true">훈민정음 해례본</button><button type="button" data-v="unhae" aria-pressed="false">운해본</button></div>
@@ -124,6 +130,8 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <h3 class="rp-h">작명 조건</h3>
     <label class="f">성별</label>
     <div class="seg" id="sex"><button type="button" data-v="m" aria-pressed="false">남자</button><button type="button" data-v="f" aria-pressed="false">여자</button><button type="button" data-v="a" aria-pressed="true">상관없음</button></div>
+    <label class="f">중요하게 바라는 가치 (여러 개 선택)</label>
+    <div class="pills" id="vals" role="group" aria-label="중요하게 바라는 가치"></div>
     <label class="f">이름 글자 수</label>
     <div class="seg" id="len"><button type="button" data-v="2" aria-pressed="true">두 글자</button><button type="button" data-v="1" aria-pressed="false">외자 (한 글자)</button></div>
     <div class="eq2"><div><label class="f" for="w1">첫 글자 음 (선택)</label><input id="w1" placeholder="예: 서, 지" autocomplete="off"></div>
@@ -375,7 +383,8 @@ const ring = v => { const r = 56, C = 2 * Math.PI * r; return `<svg viewBox="0 0
 const verdict = t => t >= 90 ? ['대길(大吉)', '사주와 잘 어울리는 매우 좋은 이름입니다.'] : t >= 80 ? ['길(吉)', '전반적으로 좋은 이름입니다.'] : t >= 70 ? ['보통', '무난하나 보완할 점이 있습니다.'] : ['재검토 권함', '흉한 요소가 있어 개명이나 보완을 검토할 만합니다.'];
 const GD = ['흉(凶)', '반길(半吉)', '길(吉)'];
 
-function run() {
+function run(fromJak) {
+  st.fromJak = Number.isInteger(fromJak) ? fromJak : null;
   $('#err').textContent = '';
   let data; try { data = collect(); } catch (m) { $('#err').textContent = m; return; }
   const { chars, sj } = data;
@@ -432,21 +441,28 @@ function run() {
     r.gyeok.map((g, i) => `${MK[g.g][0]} ${LIFE[i]} (${AGE[i]}) : ${g.s}수 ${g.name} · ${GD[g.g]}\n    ${g.desc}`).join('\n') +
     `\n\n◆ 한눈에 보기\n` + rows.map(([k, g, a, b]) => `${k === '사주' ? '◇' : MK[g][0]} ${k} : ${a}\n    ${b}`).join('\n') +
     `\n\n(◎ 좋음 ○ 보통 △ 주의)`;
-  $('#out').innerHTML = h; $('#out').hidden = false;
+  const back = st.fromJak != null ? '<div class="backbar"><button type="button" data-back="1">← 추천 이름으로 돌아가기</button></div>' : '';
+  $('#out').innerHTML = back + h + (back ? back.replace('backbar', 'backbar" style="position:static') : ''); $('#out').hidden = false;
   $('#sumtx').textContent = sum;
   $('#cp').onclick = () => navigator.clipboard.writeText(sum).then(() => $('#cpm').textContent = '복사했습니다. 문자나 메모에 붙여 넣으세요.', () => $('#cpm').textContent = '복사가 안 되면 위 글을 길게 눌러 복사하세요.');
   $('#out').scrollIntoView({ behavior: 'smooth' });
   save(nameHg, nameHj, r.total);
 }
-$('#go').addEventListener('click', run);
+$('#go').addEventListener('click', () => run());
+$('#out').addEventListener('click', e => {
+  if (!e.target.closest('[data-back]')) return;
+  const i = st.fromJak; setMode('jak');
+  const card = document.querySelector(`[data-card="${i}"]`);
+  if (card) { card.scrollIntoView({ block: 'center' }); card.style.outline = '3px solid var(--acc)'; setTimeout(() => card.style.outline = '', 2000); }
+});
 
 /* ================= 작명 ================= */
-const NAME1 = { m: '민서도하지준현시우윤은주예건태승재유선정진성한동규영원상수세연호경기종찬범인혁', f: '서지하수예민윤채다소은아유시나연주혜가세효초희정도이미설해라' };
+const NAME1 = { m: '민서도하지준현시우윤은주예건태승재유선정진성한동규영원상수세연호경기종찬범인혁명철창덕', f: '서지하수예민윤채다소은아유시나연주혜가세효초희정도이미설해라' };
 const NAME2 = { m: '준우현민호윤원진성훈혁빈재찬율한결서후규석수영환건범겸온태욱형', f: '윤아은연우린현원진희서인영빈경주하율나담슬정유민예리혜선지수' };
 const BAD = ['죽','병들','앓','슬플','슬퍼','근심','망할','도둑','도적','옴','가난','원망','미워','귀신','울','죄','형벌','독약','독할','상할','악할','어리석','거짓','버릴','잃','굶','흉할','재앙','썩','더러','무덤','시체','첩','오랑캐','배반','싸울','다툴','어지러울','게으를','부끄러울','천할','괴로울','아플','과부','고아','눈물','피','뼈','벌레','쥐','돼지','뱀','똥','오줌','음란','간사','속일','훔칠','패할','깨뜨릴','부술','어두울','빚','감옥','도깨비','요망','미칠','취할','절름','장님','벙어리','귀머거리','곱사','종기','부스럼','염탐','때릴','찌를','늙을','홀어미','두려울','겁낼','의심','탐할','교활','흐릴','막힐','끊을'];
 const BAD1 = ['성','땅이름','나라이름','물이름','산이름','고을이름','사람이름','벼슬이름','풀이름','나무이름','새이름','물고기','강이름','지명','나라'];
 const WLSRC = '가:佳嘉珂柯 건:建健乾 결:潔 겸:謙兼 경:京景慶敬炅璟卿鏡 규:圭奎珪揆 기:基起琪麒紀祺 나:娜那 다:多 담:潭淡譚 도:道度燾濤到 동:東棟桐 라:羅 린:麟潾璘 민:民旻珉玟敏旼 범:範汎帆 빈:彬斌賓 상:尙相祥 서:瑞序敍舒緖書 석:錫碩奭晳 선:善宣璿仙鮮瑄 설:雪卨 성:成星聖誠晟盛惺 세:世細 소:昭素炤 수:秀洙守修壽琇粹 슬:瑟 승:承昇勝丞 시:是施時詩 아:娥雅兒亞 연:娟姸延淵然硯衍演蓮 영:英永榮映泳瑛煐暎 예:藝禮叡睿芮譽 온:溫穩 욱:旭昱煜郁 우:宇佑祐雨禹瑀友 원:元源遠原媛瑗苑 유:有維裕侑瑜柔宥 율:律栗 윤:允潤胤玧鈗 은:恩銀殷垠誾 인:仁寅印 재:在宰載材哉梓 정:正貞晶廷靜定庭婷禎珽 종:宗鍾鐘琮 주:周柱珠宙朱株 준:俊峻浚埈晙駿濬準 지:知智志芝祉址 진:眞珍振鎭辰晉進 찬:燦讚贊璨 채:彩采埰 초:初 태:泰太台兌 하:夏河荷霞昰 한:漢翰瀚 해:海楷 혁:赫爀奕 현:賢玄炫鉉泫現弦晛 형:亨炯衡瑩 혜:惠慧彗蕙 호:浩昊皓鎬豪 환:煥桓奐 효:孝曉 후:厚後 훈:勳薰訓熏 희:熙喜希姬禧熹羲 이:利理怡伊 리:利理莉俐 미:美眉媄渼薇 슬:瑟膝 해:海 담:潭';
-const WL = {}; WLSRC.split(' ').forEach(t => { const [k, v] = t.split(':'); WL[k] = [...new Set([...(WL[k] || []), ...v])]; });
+const WL = {}; (WLSRC + ' 지:智 철:哲 총:聰 명:明 평:平 안:安 화:和 영:寧 강:康 건:健 수:壽 강:剛 통:統 영:領 덕:德 의:義 자:慈 부:富 창:昌 귀:貴 재:財 신:信 경:敬 숙:淑 장:長').split(' ').forEach(t => { const [k, v] = t.split(':'); WL[k] = [...new Set([...(WL[k] || []), ...v])]; });
 const isBad = c => { const hs = (D[c][5] || '').split('|'); const w0 = (hs[0] || '').split(' ')[0];
   return !w0 || BAD1.includes(w0) || hs.some(h => BAD.some(b => h.startsWith(b))); };
 const sylList = (inp, pos) => {
@@ -506,14 +522,31 @@ function suggest(sur, sj) {
         const giv = cmb.map((x, i) => ({ hg: rds[i], hj: x.c, won: x.won, el: x.el, role: '이름' }));
         const r = E.analyze(sur, giv, sj, std);
         const key = rds.join('') + cmb.map(x => x.c).join('');
-        if (!res.has(key)) res.set(key, { hg: surHg + rds.join(''), giv, r, es: cmb.reduce((a, x) => a + x.s, 0) });
+        const vh = [...new Set(cmb.flatMap(x => valueHits(x.c)))];
+        if (!res.has(key)) res.set(key, { hg: surHg + rds.join(''), giv, r, vh, vn: cmb.reduce((a, x) => a + valueHits(x.c).length, 0), es: cmb.reduce((a, x) => a + x.s, 0) });
       }
     }
   }
-  const sorted = [...res.values()].sort((a, b) => b.r.total - a.r.total || b.es - a.es);
+  const sorted = [...res.values()].sort((a, b) => (b.r.total + b.vn * 4) - (a.r.total + a.vn * 4) || b.r.total - a.r.total || b.es - a.es);
   const perName = {}, out = [];
   for (const x of sorted) { perName[x.hg] = (perName[x.hg] || 0) + 1; if (perName[x.hg] <= 2) out.push(x); if (out.length >= 80) break; }
   return { list: out, pairs, relaxed };
+}
+
+const VALUES = {
+  '지혜': { k: ['지혜', '슬기', '밝을', '총명', '알', '어질', '깨달', '통할', '밝', '현명'], c: '智知慧賢哲叡睿敏聰明昭晳俊' },
+  '평온': { k: ['편안', '평평', '평안', '고요', '화할', '온화', '따뜻', '부드러울', '맑을', '편할', '화목'], c: '平安和穩溫靜寧康泰晏柔淑' },
+  '건강': { k: ['굳셀', '건강', '목숨', '튼튼', '강할', '굳을', '오랠', '길', '장수'], c: '健康壽强剛固永長' },
+  '리더십': { k: ['거느릴', '우두머리', '으뜸', '공', '다스릴', '클', '빛날', '높을', '이길', '세울', '임금', '뛰어날'], c: '勳統領帥宰豪赫權柱建勝峻元俊' },
+  '재물': { k: ['재물', '부유', '보배', '넉넉', '창성', '성할', '귀할', '구슬', '옥', '금', '번성', '풍성'], c: '財富貴珍寶鉉錫銀瑞昌盛鎬玟珉榮' },
+  '인덕': { k: ['어질', '덕', '은혜', '착할', '효도', '옳을', '예도', '사랑', '도울', '베풀', '믿을', '공경'], c: '仁德恩惠善孝義禮允慈佑祐信敬' },
+};
+st.vals = [];
+$('#vals').innerHTML = Object.keys(VALUES).map(v => `<button type="button" data-v="${v}" aria-pressed="false">${v}</button>`).join('');
+$('#vals').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v; st.vals = st.vals.includes(v) ? st.vals.filter(x => x !== v) : [...st.vals, v]; b.setAttribute('aria-pressed', st.vals.includes(v)); });
+function valueHits(c) {
+  const hs = ((D[c][5] || '') + '|' + (EXTRA_HUN[c] || '')).split('|').map(h => h.split(' ')[0]).filter(Boolean);
+  return st.vals.filter(v => VALUES[v].c.includes(c) || hs.some(h => VALUES[v].k.some(k => h.startsWith(k))));
 }
 let JAKRES = [], jakShown = 0;
 function runJak() {
@@ -532,6 +565,7 @@ function runJak() {
     const surHj = sur.map(c => c.hj).join('');
     $('#jakout').innerHTML = `<h2>추천 이름</h2>
       <p style="margin:-4px 0 6px">${sj ? `사주 ${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')} · ${sj.label} · 용신 <b>${sj.yong}</b> · 희신 <b>${sj.hee}</b> · 기신 <b>${sj.gi}</b>${sj.lack.length ? ' · 없는 오행 <b>' + sj.lack.join('·') + '</b>' : ''}` : '생년월일이 없어 수리·발음·음양으로만 골랐습니다.'}</p>
+      ${st.vals.length ? `<p style="margin:0 0 6px">바라는 가치: ${st.vals.map(v => `<span class="vtag">${v}</span>`).join(' ')} — 뜻이 맞는 한자를 앞에 놓았습니다.</p>` : ''}
       <p class="mute" style="margin:0 0 12px">${esc(surHj)}(${sur.reduce((a, c) => a + c.won, 0)}획)에 맞는 길한 획수 조합 ${pairs.length}가지: ${pairs.slice(0, 8).map(p => p.join('+')).join(', ')}${pairs.length > 8 ? ' …' : ''}${relaxed ? ' (모두 길한 조합이 없어 반길까지 포함)' : ''}</p>
       ${list.length ? `<p class="mute" style="margin:0 0 10px">${list.length}개를 점수 순으로 보여 드립니다. 마음에 드는 이름의 "자세히 감명"을 누르세요.</p><div class="cands" id="cands"></div>
       <div class="row"><button class="ghost" id="jakmore" type="button">더 보기</button></div>` : '<p>조건에 맞는 이름을 찾지 못했습니다. 음 조건을 비우거나 돌림자 자리를 바꿔 보세요.</p>'}`;
@@ -544,9 +578,10 @@ function moreJak() {
   const box = $('#cands'); if (!box) return;
   const part = JAKRES.slice(jakShown, jakShown + 12);
   box.insertAdjacentHTML('beforeend', part.map((x, k) => { const i = jakShown + k, r = x.r; const surHj = slots().map(s => st.pick[s.key]).join('');
-    return `<div class="cd"><div class="cd-top"><div><b class="serif cd-hj">${esc(surHj + x.giv.map(g => g.hj).join(''))}</b><div class="cd-hg">${esc(x.hg)}</div></div><div class="cd-sc">${r.total}<small>점</small></div></div>
+    return `<div class="cd" data-card="${i}"><div class="cd-top"><div><b class="serif cd-hj">${esc(surHj + x.giv.map(g => g.hj).join(''))}</b><div class="cd-hg">${esc(x.hg)}</div></div><div class="cd-sc">${r.total}<small>점</small></div></div>
       <div class="cd-hun">${x.giv.map(g => esc(hunOf(g.hj)) + ' (' + g.won + '획)').join(' · ')}</div>
       <div class="cd-life">${r.gyeok.map((g, j) => `<span class="g${g.g}">${LIFE1[j]} ${g.s}</span>`).join('')}</div>
+      ${x.vh && x.vh.length ? `<div>${x.vh.map(v => `<span class="vtag">${v}</span>`).join(' ')}</div>` : ''}
       <div class="cd-el">자원 ${x.giv.map(g => `<span class="e-${g.el} chipel">${g.el}</span>`).join(' ')} · 발음 ${r.sound.join('→')}</div>
       <button class="ghost" type="button" data-use="${i}">자세히 감명</button></div>`; }).join(''));
   jakShown += part.length;
@@ -560,7 +595,7 @@ $('#jakout').addEventListener('click', e => {
     setMode('gam');
     $('#giv').value = x.giv.map(g => g.hg).join('');
     x.giv.forEach((g, i) => { st.pick['g' + i] = g.hj; st.pick['g' + i + '!'] = 1; delete st.q['g' + i]; });
-    renderPick(); run();
+    renderPick(); run(+b.dataset.use);
   }
 });
 $('#jakgo').addEventListener('click', runJak);
