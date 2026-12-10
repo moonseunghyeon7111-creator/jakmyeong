@@ -80,14 +80,20 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 </style>
 <main class="wrap">
 <style>
-.tabs{display:flex;gap:6px;margin:6px 0 0;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:20;background:var(--bg)}
-.tabs button{flex:1;min-height:50px;border:0;background:none;font:900 17px "Noto Serif KR",serif;color:var(--mute);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
-.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+.tabs{margin:6px 0 0;position:sticky;top:0;z-index:20;background:var(--bg);padding-top:6px}
+.tabs .grp{display:flex;gap:8px;align-items:center}
+.tabs .grp button{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font:900 17px "Noto Serif KR",serif;color:var(--mute);cursor:pointer}
+.tabs .grp button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs .grp .svb{margin-left:auto;font:700 15px "Noto Sans KR",sans-serif;padding:0 14px}
+.tabs .grp .svb[aria-pressed=true]{background:light-dark(#2b6a4d,#3f8f69);border-color:transparent;color:#fff}
+.tabs .sub{display:flex;border-bottom:2px solid var(--line);margin-top:6px}
+.tabs .sub button{flex:1;min-height:48px;border:0;background:none;font:900 17px "Noto Serif KR",serif;color:var(--mute);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tabs .sub button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
 .pills{display:flex;flex-wrap:wrap;gap:10px}
 .pills button{min-height:48px;padding:0 20px;border-radius:99px;border:1.5px solid light-dark(#e2dccd,#3a3e48);background:light-dark(#faf8f3,#1d2027);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}
 .pills button[aria-pressed=true]{background:light-dark(#2b6a4d,#3f8f69);border-color:transparent;color:#fff}
 .vtag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:light-dark(#e3efe8,#24382e);color:light-dark(#2b6a4d,#8fd0ae)}
-.backbar{position:sticky;top:56px;z-index:15;margin:10px 0}
+.backbar{position:sticky;top:112px;z-index:15;margin:10px 0}
 .backbar button{width:100%;min-height:50px;border-radius:12px;border:0;background:light-dark(#2b6a4d,#3f8f69);color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
 .savebox{margin-top:14px;padding:12px;border-radius:12px;background:light-dark(#f3f7f4,#1f2a24);border:1px solid light-dark(#d6e6dc,#2f4538)}
 .btn.sv{background:light-dark(#2b6a4d,#3f8f69)}
@@ -99,12 +105,26 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .svi .acts{display:flex;gap:6px;flex-wrap:wrap}
 .svi .acts button{min-height:44px;padding:0 14px}
 .svi .del{color:var(--fire)}
+.gp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gpc{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:var(--card)}
+.gpc .nm{font-weight:700;font-size:17px}
+.gpc .gz{font:700 22px "Noto Serif KR",serif;letter-spacing:2px;margin:6px 0}
+.gpc .ti{font-size:14px;color:var(--mute)}
+.gheart{display:grid;place-items:center;margin:14px 0 4px}
+.gf{display:grid;gap:8px;margin-top:12px}
+.gf>div{display:grid;grid-template-columns:2em minmax(0,1fr) 3.4em;gap:2px 10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.gf .gt{font-weight:700}.gf .gd{grid-column:2/4;font-size:14px;color:var(--mute)}
+.gf .gp2{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .eq2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dolc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .dolc button{min-width:48px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 20px "Noto Serif KR",serif;cursor:pointer;color:var(--ink)}
 .dolc button[aria-pressed=true]{border:2px solid var(--acc)}
 </style>
-<div class="tabs" id="tabs" role="group" aria-label="기능 선택"><button type="button" data-v="gam" aria-pressed="true">감명</button><button type="button" data-v="jak" aria-pressed="false">작명</button><button type="button" data-v="eng" aria-pressed="false">영어</button><button type="button" data-v="save" aria-pressed="false">저장 목록</button></div>
+<div class="tabs" id="tabs" role="navigation" aria-label="기능 선택">
+  <div class="grp"><button type="button" data-g="name" aria-pressed="true">이름</button><button type="button" data-g="luck" aria-pressed="false">운세</button><button type="button" class="svb" data-v="save" aria-pressed="false">저장 목록</button></div>
+  <div class="sub" id="sub-name"><button type="button" data-v="gam" aria-pressed="true">감명</button><button type="button" data-v="jak" aria-pressed="false">작명</button><button type="button" data-v="eng" aria-pressed="false">영어</button></div>
+  <div class="sub" id="sub-luck" hidden><button type="button" data-v="gung" aria-pressed="false">궁합</button></div>
+</div>
 <section class="card" id="incard" aria-labelledby="h-in">
   <h2 id="h-in">손님 정보</h2>
   <label class="f" style="margin-top:0">생년월일 (사주)</label>
@@ -157,6 +177,23 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <label class="chk"><input type="checkbox" id="wide"> 이름에 흔히 쓰는 한자 말고도 모든 인명용 한자에서 찾기</label>
     <p class="mute" style="margin:6px 0 0">음은 쉼표로 여러 개 넣을 수 있습니다. 비워 두면 이름에 많이 쓰는 음에서 고릅니다. 생년월일을 넣으면 사주에 맞는 한자를 우선합니다.</p>
   </div>
+  <div id="gungopt" hidden>
+    <h3 class="rp-h">궁합</h3>
+    <div class="seg" id="gkind"><button type="button" data-v="love" aria-pressed="true">연인 · 부부</button><button type="button" data-v="biz" aria-pressed="false">사업 · 동업</button></div>
+    <p class="mute" style="margin:10px 0 4px">위에 넣은 생년월일이 <b>첫째 분</b>입니다. 저장 목록에서 고를 수도 있습니다.</p>
+    <select id="apick" aria-label="첫째 분을 저장 목록에서 고르기"></select>
+    <div class="savebox" style="margin-top:12px">
+      <b>둘째 분</b>
+      <select id="bpick" aria-label="둘째 분을 저장 목록에서 고르기" style="margin-top:8px"></select>
+      <label class="f" for="blabel">이름·메모</label><input id="blabel" placeholder="예: 이철수 님" autocomplete="off">
+      <label class="f">생년월일</label>
+      <div class="seg" id="bcal"><button type="button" data-v="solar" aria-pressed="true">양력</button><button type="button" data-v="lunar" aria-pressed="false">음력</button></div>
+      <div class="grid3" style="margin-top:8px"><input id="bby" inputmode="numeric" placeholder="년" aria-label="둘째 분 출생 년도"><input id="bbm" inputmode="numeric" placeholder="월" aria-label="둘째 분 출생 월"><input id="bbd" inputmode="numeric" placeholder="일" aria-label="둘째 분 출생 일"></div>
+      <label class="chk" id="bleapw" hidden><input type="checkbox" id="bleap"> 윤달</label>
+      <label class="f" for="bsi">태어난 시</label>
+      <select id="bsi"><option value="">모름</option></select>
+    </div>
+  </div>
   <div id="engopt" hidden>
     <h3 class="rp-h">영어 이름</h3>
     <div class="seg" id="emode"><button type="button" data-v="read" aria-pressed="true">영어 이름 풀이</button><button type="button" data-v="sug" aria-pressed="false">영어 이름 추천</button></div>
@@ -178,7 +215,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <p class="mute" style="margin:8px 0 0">영어 이름은 한글 표기로 발음오행과 한글 획수 수리(ㄱ 1획, ㅁ 3획, ㅂ 4획 등 교과서 필순 기준)를 보고, 이름 뜻으로 오행(빛·사랑=火, 물·지혜·평화=水, 나무·꽃·은혜=木, 땅·왕·믿음=土, 보석·강인·승리=金)을 정해 사주와 맞춰 봅니다. 성도 한글 획수로 셉니다.</p>
   </div>
   <p id="err" role="alert"></p>
-  <div class="row"><button class="btn" id="go" type="button">감명하기</button><button class="btn" id="jakgo" type="button" hidden>이름 추천받기</button><button class="btn" id="enggo" type="button" hidden>영어 이름 풀이하기</button><button class="ghost" id="ex" type="button">예시 넣기</button></div>
+  <div class="row"><button class="btn" id="go" type="button">감명하기</button><button class="btn" id="jakgo" type="button" hidden>이름 추천받기</button><button class="btn" id="enggo" type="button" hidden>영어 이름 풀이하기</button><button class="btn" id="gunggo" type="button" hidden>궁합 보기</button><button class="ghost" id="ex" type="button">예시 넣기</button></div>
 </section>
 
 <style>
@@ -263,6 +300,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <div class="row"><button class="ghost" id="svimpb" type="button">불러와 합치기</button><span class="mute" id="svimpm"></span></div>
   </details>
 </section>
+<section id="gungout" hidden aria-live="polite"></section>
 <section class="card" id="englist" hidden aria-live="polite"></section>
 <section id="engout" hidden aria-live="polite"></section>
 
@@ -653,18 +691,26 @@ $('#jakout').addEventListener('click', e => {
   }
 });
 $('#jakgo').addEventListener('click', runJak);
+const GROUP = { gam: 'name', jak: 'name', eng: 'name', gung: 'luck' };
+st.lastIn = { name: 'gam', luck: 'gung' };
 function setMode(m) {
   st.mode = m;
-  $('#tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
+  const grp = GROUP[m]; if (grp) st.lastIn[grp] = m;
+  $('#tabs').querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
+  $('#tabs').querySelectorAll('button[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === grp));
+  $('#sub-name').hidden = grp === 'luck'; $('#sub-luck').hidden = grp !== 'luck';
+  const gu = m === 'gung';
+  $('#gungopt').hidden = !gu; $('#gunggo').hidden = !gu; $('#gungout').hidden = !gu || !$('#gungout').innerHTML;
+  document.querySelector('#incard .grid2').hidden = gu; if (gu) fillPicks();
   const j = m === 'jak', g = m === 'gam', en = m === 'eng';
   $('#givw').hidden = !g; $('#jakopt').hidden = !j; $('#jakgo').hidden = !j; $('#go').hidden = !g; $('#ex').hidden = !g;
   const sv = m === 'save';
-  $('#incard').hidden = sv; $('#savelist').hidden = !sv; if (sv) { $('#out').hidden = true; $('#jakout').hidden = true; $('#englist').hidden = true; $('#engout').hidden = true; renderSaved(); }
-  $('#engopt').hidden = !en; $('#enggo').hidden = !en; $('#pick').hidden = en;
+  $('#incard').hidden = sv; $('#savelist').hidden = !sv; if (sv) { $('#gungout').hidden = true; $('#out').hidden = true; $('#jakout').hidden = true; $('#englist').hidden = true; $('#engout').hidden = true; renderSaved(); }
+  $('#engopt').hidden = !en; $('#enggo').hidden = !en; $('#pick').hidden = en || gu;
   $('#out').hidden = !g || !$('#out').innerHTML; $('#jakout').hidden = !j || !$('#jakout').innerHTML;
   $('#englist').hidden = !en || !$('#englist').innerHTML; $('#engout').hidden = !en || !$('#engout').innerHTML;
   $('.grid2').style.gridTemplateColumns = g ? '' : '1fr';
-  $('#err').textContent = ''; if (!sv) renderPick();
+  $('#err').textContent = ''; if (!sv && !gu) renderPick();
 }
 
 /* ================= 영어 이름 ================= */
@@ -820,7 +866,119 @@ $('#svimpb').addEventListener('click', () => {
   putClients(list); $('#svimpm').textContent = `${n}명을 추가했습니다.`; renderSaved();
 });
 
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.v); });
+/* ================= 궁합 ================= */
+const TTI = { 子: '쥐', 丑: '소', 寅: '호랑이', 卯: '토끼', 辰: '용', 巳: '뱀', 午: '말', 未: '양', 申: '원숭이', 酉: '닭', 戌: '개', 亥: '돼지' };
+const GANHAP = ['甲己', '乙庚', '丙辛', '丁壬', '戊癸'];
+const SAMHAP = ['申子辰', '亥卯未', '寅午戌', '巳酉丑'];
+const YUKHAP = ['子丑', '寅亥', '卯戌', '辰酉', '巳申', '午未'];
+const CHUNG = ['子午', '丑未', '寅申', '卯酉', '辰戌', '巳亥'];
+const WONJIN = ['子未', '丑午', '寅酉', '卯申', '辰亥', '巳戌'];
+const pairIn = (L, a, b) => L.some(p => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a));
+function zhiRel(a, b) {
+  if (a === b) return ['같은 지지', 1, '같은 기운이라 서로 잘 이해하지만 고집이 부딪칠 수 있습니다.'];
+  if (pairIn(YUKHAP, a, b)) return ['육합(六合)', 2, '서로 끌어당기는 합으로, 정이 깊고 잘 어울립니다.'];
+  if (SAMHAP.some(g => g.includes(a) && g.includes(b))) return ['삼합(三合)', 2, '같은 방향으로 힘을 모으는 합으로, 함께할수록 일이 잘 풀립니다.'];
+  if (pairIn(CHUNG, a, b)) return ['충(沖)', 0, '서로 부딪치는 기운이라 다툼이나 변동이 잦을 수 있어 양보가 필요합니다.'];
+  if (pairIn(WONJIN, a, b)) return ['원진(怨嗔)', 0, '이유 없이 서운함과 원망이 쌓이기 쉬워, 대화로 풀어 가는 노력이 필요합니다.'];
+  return ['무난', 1, '크게 끌어당기지도 부딪치지도 않는 무난한 관계입니다.'];
+}
+function ganRel(a, b) {
+  const ea = 'ⓐ', ga = E.EL[Math.floor('甲乙丙丁戊己庚辛壬癸'.indexOf(a) / 2)], gb = E.EL[Math.floor('甲乙丙丁戊己庚辛壬癸'.indexOf(b) / 2)];
+  if (pairIn(GANHAP, a, b)) return ['천간합(天干合)', 2, `일간 ${a}와 ${b}가 서로 합을 이루어 마음이 잘 통하고 끌리는 인연입니다.`];
+  const r = E.relation(ga, gb);
+  if (r === '상생') { const who = E.EL[(E.EL.indexOf(ga) + 1) % 5] === gb ? '첫째 분이 둘째 분을' : '둘째 분이 첫째 분을'; return ['상생(相生)', 2, `${ga}와 ${gb}가 서로 살려 주는 관계로, ${who} 북돋아 주는 모습입니다.`]; }
+  if (r === '같음') return ['비화(比和)', 1, `같은 ${ga} 기운이라 친구처럼 편하지만, 서로 주도권을 다툴 수 있습니다.`];
+  const who = E.EL[(E.EL.indexOf(ga) + 2) % 5] === gb ? '첫째 분이 둘째 분을' : '둘째 분이 첫째 분을';
+  return ['상극(相剋)', 0, `${ga}와 ${gb}가 서로 누르는 관계로, ${who} 누르기 쉬우니 존중하는 마음이 중요합니다.`];
+}
+function fillDir(x, y) { // y 사주가 x 에게 필요한 오행을 얼마나 채워 주는지
+  const need = [x.yong, x.hee, ...x.lack];
+  const give = E.EL.filter(e => y.cnt[e] >= 2);
+  const hit = [...new Set(need.filter(e => give.includes(e)))];
+  const bad = y.cnt[x.gi] >= 3;
+  return { hit, bad, v: Math.min(1, hit.length * 0.45 + (y.cnt[x.yong] >= 2 ? 0.3 : 0)) - (bad ? 0.3 : 0) };
+}
+function bSnap() {
+  const si = $('#bsi').value;
+  return { label: $('#blabel').value.trim() || '둘째 분', cal: st.bcal, by: $('#bby').value, bm: $('#bbm').value, bd: $('#bbd').value, leap: $('#bleap').checked, tmode: si === '' ? 'none' : 'branch', branch: si || '0', sect: $('#sect').value };
+}
+st.bcal = 'solar'; st.gkind = 'love';
+segs('#bcal', 'bcal', () => { $('#bleapw').hidden = st.bcal !== 'lunar'; });
+segs('#gkind', 'gkind');
+$('#bsi').innerHTML = '<option value="">모름</option>' + E.SI.map((x, i) => `<option value="${i}">${x.k}(${x.z}時)</option>`).join('');
+function fillPicks() {
+  const L = getClients(), opt = L.map(r => `<option value="${esc(r.id)}">${esc(r.label)} · ${esc(r.by)}.${esc(r.bm)}.${esc(r.bd)}</option>`).join('');
+  $('#apick').innerHTML = `<option value="">저장 목록에서 첫째 분 고르기 (${L.length}명)</option>` + opt;
+  $('#bpick').innerHTML = `<option value="">저장 목록에서 둘째 분 고르기 (${L.length}명)</option>` + opt;
+  if (st.curId) $('#apick').value = st.curId;
+}
+$('#apick').addEventListener('change', () => { const r = getClients().find(x => x.id === $('#apick').value); if (r) loadClient(r, 'gung'); });
+$('#bpick').addEventListener('change', () => {
+  const r = getClients().find(x => x.id === $('#bpick').value); if (!r) return;
+  $('#blabel').value = r.label; $('#bby').value = r.by; $('#bbm').value = r.bm; $('#bbd').value = r.bd; $('#bleap').checked = !!r.leap;
+  st.bcal = r.cal || 'solar'; $('#bcal').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.bcal)); $('#bleapw').hidden = st.bcal !== 'lunar';
+  let si = '';
+  if (r.tmode === 'branch') si = String(r.branch);
+  else if (r.tmode === 'clock' && r.bt) { const [h, mi] = r.bt.split(':').map(Number); si = String(E.branchOfMin(((h * 60 + mi - 30) % 1440 + 1440) % 1440)); }
+  $('#bsi').value = si;
+});
+function runGung() {
+  $('#err').textContent = '';
+  let A, B;
+  try { A = getSaju(); } catch (m) { $('#err').textContent = m; return; }
+  if (!A) { $('#err').textContent = '첫째 분의 생년월일을 맨 위에 넣어 주세요.'; return; }
+  const bs = bSnap(); B = recSaju(bs);
+  if (!B) { $('#err').textContent = '둘째 분의 생년월일을 확인해 주세요.'; return; }
+  const aName = $('#clabel').value.trim() || '첫째 분', bName = bs.label, biz = st.gkind === 'biz';
+  const dg = ganRel(A.pillars[2].gz[0], B.pillars[2].gz[0]);
+  const dz = zhiRel(A.pillars[2].gz[1], B.pillars[2].gz[1]);
+  const yz = zhiRel(A.pillars[0].gz[1], B.pillars[0].gz[1]);
+  const nm = r => [r[0], r[1], r[2].replace(/첫째 분/g, aName).replace(/둘째 분/g, bName)];
+  dg.splice(0, 3, ...nm(dg));
+  const fa = fillDir(A, B), fb = fillDir(B, A);
+  const yA = B.me === A.yong || B.me === A.hee, yB = A.me === B.yong || A.me === B.hee;
+  const W = biz ? { dg: 20, dz: 10, yz: 15, fill: 35, yong: 20 } : { dg: 25, dz: 20, yz: 15, fill: 25, yong: 15 };
+  const g3 = g => g === 2 ? 1 : g === 1 ? 0.6 : 0.15;
+  const items = [
+    ['일간(나 자신) 관계', dg, W.dg * g3(dg[1])],
+    [biz ? '일지(속마음·실무) 관계' : '일지(배우자 자리) 관계', dz, W.dz * g3(dz[1])],
+    [`띠 궁합 (${TTI[A.pillars[0].gz[1]]}띠 · ${TTI[B.pillars[0].gz[1]]}띠)`, yz, W.yz * g3(yz[1])],
+  ];
+  const fillTxt = (f, to, from) => f.hit.length ? `${from}의 사주가 ${to}에게 필요한 ${f.hit.join('·')} 기운을 채워 줍니다.${f.bad ? ` 다만 ${to}에게 부담인 기운도 많습니다.` : ''}` : `${from}의 사주가 ${to}에게 필요한 기운을 크게 채워 주지는 못합니다.${f.bad ? ` ${to}에게 부담인 기운이 많은 편입니다.` : ''}`;
+  const fv = Math.max(0, (fa.v + fb.v) / 2), fG = fv >= 0.6 ? 2 : fv >= 0.3 ? 1 : 0;
+  items.push(['오행 서로 채워 주기', ['오행 보완', fG, fillTxt(fa, aName, bName) + ' ' + fillTxt(fb, bName, aName)], W.fill * Math.max(0.15, fv)]);
+  const yv = (yA ? 0.5 : 0) + (yB ? 0.5 : 0), yG = yv >= 1 ? 2 : yv > 0 ? 1 : 0;
+  items.push(['서로에게 도움 되는 사람인가', ['용신 관계', yG, `${aName}의 일간(${A.me})은 ${bName}에게 ${yB ? '필요한 기운(용신·희신)입니다' : '꼭 필요한 기운은 아닙니다'}. ${bName}의 일간(${B.me})은 ${aName}에게 ${yA ? '필요한 기운(용신·희신)입니다' : '꼭 필요한 기운은 아닙니다'}.`], W.yong * Math.max(0.15, yv)]);
+  const total = Math.round(items.reduce((a, x) => a + x[2], 0));
+  const vt = total >= 85 ? ['천생연분에 가까운 좋은 궁합', '서로 끌어주고 채워 주는 인연입니다.'] : total >= 70 ? ['좋은 궁합', '조금씩 맞춰 가면 오래 함께할 수 있는 인연입니다.'] : total >= 55 ? ['보통 궁합', '좋은 점과 조심할 점이 함께 있어 서로의 노력이 중요합니다.'] : ['노력이 필요한 궁합', '부딪치는 기운이 있어 이해와 양보가 많이 필요합니다.'];
+  if (biz) { vt[0] = vt[0].replace('천생연분에 가까운 좋은 궁합', '서로 크게 도움 되는 동업 궁합').replace('궁합', '동업 궁합').replace('동업 동업', '동업'); }
+  const MKg = { 2: ['◎', 'ok'], 1: ['○', 'mid'], 0: ['△', 'bad'] };
+  const card = (nm, sj) => `<div class="gpc"><div class="nm">${esc(nm)}</div><div class="gz">${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')}</div>
+    <div class="ti">${TTI[sj.pillars[0].gz[1]]}띠 · 일간 ${sj.pillars[2].gz[0]}(${sj.me}) · ${sj.label}</div><div class="ti">용신 ${sj.yong} · 희신 ${sj.hee} · 기신 ${sj.gi}</div></div>`;
+  const tips = [];
+  if (dg[1] === 0 || dz[1] === 0 || yz[1] === 0) tips.push(biz ? '역할과 권한을 처음부터 글로 분명히 나누어 두면 부딪침이 줄어듭니다.' : '서운한 일은 쌓아 두지 말고 그때그때 부드럽게 이야기하는 것이 좋습니다.');
+  if (fG === 2) tips.push(biz ? '서로 부족한 부분을 채워 주니, 잘하는 일을 나누어 맡으면 성과가 큽니다.' : '서로 부족한 기운을 채워 주니, 함께할수록 마음이 안정됩니다.');
+  if (yG === 2) tips.push('서로에게 꼭 필요한 기운을 지닌 사이라, 곁에 있으면 일이 잘 풀리는 인연입니다.');
+  if (!tips.length) tips.push('큰 장애는 없으니 서로의 다른 점을 존중하면 좋은 관계로 이어집니다.');
+  const sum = `【 ${biz ? '동업' : ''}궁합 】 ${aName} · ${bName}\n종합 ${total}점 — ${vt[0]}\n${vt[1]}\n\n` +
+    `${aName}: ${A.pillars.map(p => p.gz).filter(Boolean).join(' ')} (${TTI[A.pillars[0].gz[1]]}띠)\n${bName}: ${B.pillars.map(p => p.gz).filter(Boolean).join(' ')} (${TTI[B.pillars[0].gz[1]]}띠)\n\n` +
+    items.map(([k, r]) => `${MKg[r[1]][0]} ${k} : ${r[0]}\n    ${r[2]}`).join('\n') + `\n\n◆ 조언\n` + tips.map(t => '· ' + t).join('\n') + `\n\n(◎ 좋음 ○ 보통 △ 주의)`;
+  $('#gungout').innerHTML = `<div class="card rp"><h2>${biz ? '동업 궁합' : '궁합'} 풀이</h2>
+    <div class="gp">${card(aName, A)}${card(bName, B)}</div>
+    <div class="gheart"><div class="ring">${ring(total)}<b>${total}<small>/ 100</small></b></div></div>
+    <p class="verdict" style="text-align:center">${vt[0]}</p><p style="text-align:center;margin:4px 0 0">${vt[1]}</p>
+    <h3 class="rp-h">하나씩 살펴보기</h3>
+    <div class="gf">${items.map(([k, r, pt], i) => { const mx = [W.dg, W.dz, W.yz, W.fill, W.yong][i]; return `<div><span class="dot ${MKg[r[1]][1]}">${MKg[r[1]][0]}</span><span class="gt">${esc(k)} — ${esc(r[0])}</span><span class="gp2">${Math.round(pt)}/${mx}</span><span class="gd">${esc(r[2])}</span></div>`; }).join('')}</div>
+    <h3 class="rp-h">조언</h3>${tips.map(t => `<p style="margin:6px 0">· ${t}</p>`).join('')}
+    <div class="row"><button class="btn" id="gcp" type="button">궁합 풀이 글로 복사</button><span class="mute" id="gcpm"></span></div>
+    <details style="margin-top:8px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">복사될 글 미리 보기</summary><div class="sum" id="gsum"></div></details></div>`;
+  $('#gsum').textContent = sum; $('#gungout').hidden = false;
+  $('#gcp').onclick = () => navigator.clipboard.writeText(sum).then(() => $('#gcpm').textContent = '복사했습니다.', () => $('#gcpm').textContent = '복사가 안 되면 미리 보기 글을 길게 눌러 복사하세요.');
+  $('#gungout').scrollIntoView({ behavior: 'smooth' });
+}
+$('#gunggo').addEventListener('click', runGung);
+
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) setMode(st.lastIn[b.dataset.g]); else setMode(b.dataset.v); });
 segs('#sex', 'sex'); segs('#len', 'len');
 let dolQ = null;
 function dolResolve() {
