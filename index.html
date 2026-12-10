@@ -81,7 +81,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 <main class="wrap">
 <style>
 .tabs{display:flex;gap:6px;margin:6px 0 0;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:20;background:var(--bg)}
-.tabs button{flex:1;min-height:50px;border:0;background:none;font:900 18px "Noto Serif KR",serif;color:var(--mute);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tabs button{flex:1;min-height:50px;border:0;background:none;font:900 17px "Noto Serif KR",serif;color:var(--mute);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
 .tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
 .pills{display:flex;flex-wrap:wrap;gap:10px}
 .pills button{min-height:48px;padding:0 20px;border-radius:99px;border:1.5px solid light-dark(#e2dccd,#3a3e48);background:light-dark(#faf8f3,#1d2027);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}
@@ -89,13 +89,23 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .vtag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:light-dark(#e3efe8,#24382e);color:light-dark(#2b6a4d,#8fd0ae)}
 .backbar{position:sticky;top:56px;z-index:15;margin:10px 0}
 .backbar button{width:100%;min-height:50px;border-radius:12px;border:0;background:light-dark(#2b6a4d,#3f8f69);color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
+.savebox{margin-top:14px;padding:12px;border-radius:12px;background:light-dark(#f3f7f4,#1f2a24);border:1px solid light-dark(#d6e6dc,#2f4538)}
+.btn.sv{background:light-dark(#2b6a4d,#3f8f69)}
+.svl{display:grid;gap:10px}
+.svi{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);display:grid;gap:6px}
+.svi-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.svi-h b{font-size:18px}
+.svi-gz{font:600 20px "Noto Serif KR",serif;letter-spacing:2px}
+.svi .acts{display:flex;gap:6px;flex-wrap:wrap}
+.svi .acts button{min-height:44px;padding:0 14px}
+.svi .del{color:var(--fire)}
 .eq2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dolc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .dolc button{min-width:48px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 20px "Noto Serif KR",serif;cursor:pointer;color:var(--ink)}
 .dolc button[aria-pressed=true]{border:2px solid var(--acc)}
 </style>
-<div class="tabs" id="tabs" role="group" aria-label="기능 선택"><button type="button" data-v="gam" aria-pressed="true">이름 감명</button><button type="button" data-v="jak" aria-pressed="false">작명</button><button type="button" data-v="eng" aria-pressed="false">영어 이름</button></div>
-<section class="card" aria-labelledby="h-in">
+<div class="tabs" id="tabs" role="group" aria-label="기능 선택"><button type="button" data-v="gam" aria-pressed="true">감명</button><button type="button" data-v="jak" aria-pressed="false">작명</button><button type="button" data-v="eng" aria-pressed="false">영어</button><button type="button" data-v="save" aria-pressed="false">저장 목록</button></div>
+<section class="card" id="incard" aria-labelledby="h-in">
   <h2 id="h-in">손님 정보</h2>
   <label class="f" style="margin-top:0">생년월일 (사주)</label>
   <div class="seg" id="cal"><button type="button" data-v="solar" aria-pressed="true">양력</button><button type="button" data-v="lunar" aria-pressed="false">음력</button></div>
@@ -111,6 +121,11 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
   <div id="tclock" style="margin-top:8px"><input id="bt" type="time" aria-label="태어난 시각"></div>
   <div id="tbranch" hidden style="margin-top:8px"><select id="branch" aria-label="태어난 시"></select></div>
   <p class="mute" id="silabel" style="margin:6px 0 0"></p>
+  <div class="savebox">
+    <label class="f" for="clabel" style="margin-top:0">손님 이름·메모 (저장용)</label>
+    <input id="clabel" placeholder="예: 박영희 님 손녀 / 3월 상담" autocomplete="off">
+    <div class="row" style="margin-top:8px"><button class="btn sv" id="savebtn" type="button">사주 저장</button><button class="ghost" id="savenew" type="button" hidden>새 손님으로 저장</button><span class="mute" id="savemsg"></span></div>
+  </div>
 
   <div class="grid2">
     <div><label class="f" for="sur">성 (한글)</label><input id="sur" maxlength="2" placeholder="김" autocomplete="off"></div>
@@ -236,6 +251,18 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 @media(max-width:620px){.cands{grid-template-columns:1fr}}
 </style>
 <section class="card" id="jakout" hidden aria-live="polite"></section>
+<section class="card" id="savelist" hidden>
+  <h2>저장 목록</h2>
+  <input id="svq" placeholder="손님 이름·메모로 찾기" autocomplete="off" aria-label="저장한 손님 찾기">
+  <p class="mute" id="svcount" style="margin:8px 0"></p>
+  <div class="svl" id="svl"></div>
+  <details style="margin-top:16px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">백업 · 다른 기기로 옮기기</summary>
+    <p class="mute" style="margin:6px 0">저장 목록은 이 기기에만 있습니다. "목록 글로 복사"를 눌러 메모나 문자에 보관해 두고, 다른 기기에서 아래 칸에 붙여 넣은 뒤 "불러와 합치기"를 누르면 옮겨집니다.</p>
+    <div class="row" style="margin-top:0"><button class="ghost" id="svexp" type="button">목록 글로 복사</button><span class="mute" id="svexpm"></span></div>
+    <textarea id="svimp" rows="4" placeholder="복사해 둔 목록 글을 여기에 붙여 넣으세요" style="width:100%;margin-top:8px;font:14px/1.4 monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>
+    <div class="row"><button class="ghost" id="svimpb" type="button">불러와 합치기</button><span class="mute" id="svimpm"></span></div>
+  </details>
+</section>
 <section class="card" id="englist" hidden aria-live="polite"></section>
 <section id="engout" hidden aria-live="polite"></section>
 
@@ -631,11 +658,13 @@ function setMode(m) {
   $('#tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
   const j = m === 'jak', g = m === 'gam', en = m === 'eng';
   $('#givw').hidden = !g; $('#jakopt').hidden = !j; $('#jakgo').hidden = !j; $('#go').hidden = !g; $('#ex').hidden = !g;
+  const sv = m === 'save';
+  $('#incard').hidden = sv; $('#savelist').hidden = !sv; if (sv) { $('#out').hidden = true; $('#jakout').hidden = true; $('#englist').hidden = true; $('#engout').hidden = true; renderSaved(); }
   $('#engopt').hidden = !en; $('#enggo').hidden = !en; $('#pick').hidden = en;
   $('#out').hidden = !g || !$('#out').innerHTML; $('#jakout').hidden = !j || !$('#jakout').innerHTML;
   $('#englist').hidden = !en || !$('#englist').innerHTML; $('#engout').hidden = !en || !$('#engout').innerHTML;
   $('.grid2').style.gridTemplateColumns = g ? '' : '1fr';
-  $('#err').textContent = ''; renderPick();
+  $('#err').textContent = ''; if (!sv) renderPick();
 }
 
 /* ================= 영어 이름 ================= */
@@ -719,6 +748,77 @@ $('#engout').addEventListener('click', e => {
   if (card) { card.scrollIntoView({ block: 'center' }); card.style.outline = '3px solid var(--acc)'; setTimeout(() => card.style.outline = '', 2000); }
 });
 $('#enggo').addEventListener('click', () => { $('#err').textContent = ''; if (st.emode === 'read') { $('#englist').hidden = true; engRead(); } else { $('#engout').hidden = true; engSuggest(); } });
+
+
+/* ================= 사주 저장 ================= */
+const CKEY = 'sodo-clients';
+function getClients() { try { return JSON.parse(localStorage.getItem(CKEY)) || []; } catch (e) { return []; } }
+function putClients(l) { try { localStorage.setItem(CKEY, JSON.stringify(l)); return true; } catch (e) { return false; } }
+function clientSnap() { return { sur: $('#sur').value.trim(), cal: st.cal, by: $('#by').value, bm: $('#bm').value, bd: $('#bd').value, leap: $('#leap').checked, tmode: st.tmode, bt: $('#bt').value, branch: $('#branch').value, sect: $('#sect').value }; }
+function recSaju(r) {
+  let y = +r.by, m = +r.bm, d = +r.bd; if (!y || !m || !d) return null;
+  try {
+    if (r.cal === 'lunar') { const so = Lunar.fromYmd(y, r.leap ? -m : m, d).getSolar(); y = so.getYear(); m = so.getMonth(); d = so.getDay(); }
+    const known = r.tmode === 'clock' && !!r.bt, [hh, mm] = known ? r.bt.split(':').map(Number) : [12, 0];
+    return E.saju({ cal: 'solar', y, m, d, timeKnown: known, hh, mm, branch: r.tmode === 'branch' ? +r.branch : null, lon: LON, tz: E.koreaTz(y, m, d), dst: false, sect: +r.sect || 1 }, window);
+  } catch (e) { return null; }
+}
+function saveClient(asNew) {
+  const snap = clientSnap(), label = $('#clabel').value.trim();
+  if (!snap.by || !snap.bm || !snap.bd) { $('#savemsg').textContent = '생년월일을 먼저 넣어 주세요.'; return; }
+  if (!recSaju(snap)) { $('#savemsg').textContent = '생년월일을 확인해 주세요.'; return; }
+  if (!label) { $('#savemsg').textContent = '손님 이름이나 메모를 넣어 주세요.'; $('#clabel').focus(); return; }
+  const list = getClients(), now = new Date().toLocaleDateString('ko-KR');
+  let id = !asNew && st.curId && list.some(x => x.id === st.curId) ? st.curId : null;
+  if (id) { const i = list.findIndex(x => x.id === id); list[i] = { ...list[i], ...snap, label, at: now }; }
+  else { id = 'c' + Date.now().toString(36); list.unshift({ id, label, ...snap, at: now }); }
+  if (!putClients(list)) { $('#savemsg').textContent = '이 브라우저에서는 저장이 안 됩니다.'; return; }
+  st.curId = id; $('#savenew').hidden = false; $('#savebtn').textContent = '저장 (고친 내용 덮어쓰기)';
+  $('#savemsg').textContent = `'${label}' 저장했습니다.`;
+}
+$('#savebtn').addEventListener('click', () => saveClient(false));
+$('#savenew').addEventListener('click', () => saveClient(true));
+$('#clabel').addEventListener('input', () => { $('#savemsg').textContent = ''; });
+function loadClient(r, mode) {
+  $('#sur').value = r.sur || ''; $('#by').value = r.by; $('#bm').value = r.bm; $('#bd').value = r.bd; $('#leap').checked = !!r.leap;
+  $('#bt').value = r.bt || ''; if (r.branch != null) $('#branch').value = r.branch; if (r.sect) $('#sect').value = r.sect;
+  [['#cal', 'cal', r.cal || 'solar'], ['#tmode', 'tmode', r.tmode || 'clock']].forEach(([id, k, v]) => { st[k] = v; $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); });
+  $('#leapw').hidden = st.cal !== 'lunar'; $('#tclock').hidden = st.tmode !== 'clock'; $('#tbranch').hidden = st.tmode !== 'branch';
+  $('#clabel').value = r.label; st.curId = r.id; $('#savenew').hidden = false; $('#savebtn').textContent = '저장 (고친 내용 덮어쓰기)'; $('#savemsg').textContent = `'${r.label}' 불러왔습니다.`;
+  $('#out').innerHTML = ''; $('#jakout').innerHTML = ''; $('#englist').innerHTML = ''; $('#engout').innerHTML = '';
+  setMode(mode); siLabel(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+const TMLBL = r => r.tmode === 'branch' ? E.SI[+r.branch].k : r.tmode === 'clock' && r.bt ? r.bt : '시간 모름';
+function renderSaved() {
+  const q = $('#svq').value.trim(), all = getClients();
+  const list = all.filter(r => !q || (r.label + ' ' + (r.sur || '')).includes(q));
+  $('#svcount').textContent = all.length ? `저장한 손님 ${all.length}명${q ? ` · 찾은 결과 ${list.length}명` : ''}` : '아직 저장한 손님이 없습니다. 손님 정보 칸에서 "사주 저장"을 눌러 보세요.';
+  $('#svl').innerHTML = list.map(r => { const sj = recSaju(r);
+    return `<div class="svi" data-id="${esc(r.id)}"><div class="svi-h"><b>${esc(r.label)}</b><span class="mute">${esc(r.at || '')} 저장</span></div>
+      <div>${r.sur ? esc(r.sur) + '씨 · ' : ''}${r.cal === 'lunar' ? '음력' + (r.leap ? '(윤달)' : '') : '양력'} ${esc(r.by)}.${esc(r.bm)}.${esc(r.bd)} · ${esc(TMLBL(r))}</div>
+      ${sj ? `<div class="svi-gz">${sj.pillars.map(p => p.gz).filter(Boolean).map(g => `<span>${g}</span>`).join(' ')}</div><div class="mute" style="font-size:14px">${sj.label} · 용신 ${sj.yong} · 희신 ${sj.hee} · 기신 ${sj.gi}</div>` : ''}
+      <div class="acts"><button class="ghost" type="button" data-go="gam">감명</button><button class="ghost" type="button" data-go="jak">작명</button><button class="ghost" type="button" data-go="eng">영어</button><button class="ghost del" type="button" data-del="1">삭제</button></div></div>`; }).join('');
+}
+$('#svq').addEventListener('input', renderSaved);
+$('#svl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.closest('.svi').dataset.id, list = getClients(), r = list.find(x => x.id === id); if (!r) return;
+  if (b.dataset.go) { loadClient(r, b.dataset.go); return; }
+  if (b.dataset.del) {
+    if (b.dataset.sure) { putClients(list.filter(x => x.id !== id)); if (st.curId === id) st.curId = null; renderSaved(); }
+    else { b.dataset.sure = '1'; b.textContent = '정말 삭제할까요? 한 번 더 누르세요'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '삭제'; } }, 4000); }
+  }
+});
+$('#svexp').addEventListener('click', () => {
+  const txt = JSON.stringify(getClients());
+  navigator.clipboard.writeText(txt).then(() => $('#svexpm').textContent = '복사했습니다. 메모나 문자에 붙여 넣어 보관하세요.', () => { $('#svimp').value = txt; $('#svexpm').textContent = '아래 칸의 글을 길게 눌러 복사하세요.'; });
+});
+$('#svimpb').addEventListener('click', () => {
+  let add; try { add = JSON.parse($('#svimp').value.trim()); if (!Array.isArray(add)) throw 0; } catch (e) { $('#svimpm').textContent = '목록 글이 올바르지 않습니다.'; return; }
+  const list = getClients(), ids = new Set(list.map(x => x.id)); let n = 0;
+  add.forEach(x => { if (x && x.id && x.label && x.by && !ids.has(x.id)) { list.push({ id: String(x.id), label: String(x.label), sur: String(x.sur || ''), cal: x.cal === 'lunar' ? 'lunar' : 'solar', by: String(x.by), bm: String(x.bm), bd: String(x.bd), leap: !!x.leap, tmode: ['clock', 'branch', 'none'].includes(x.tmode) ? x.tmode : 'none', bt: String(x.bt || ''), branch: String(x.branch || '0'), sect: String(x.sect || '1'), at: String(x.at || '') }); n++; } });
+  putClients(list); $('#svimpm').textContent = `${n}명을 추가했습니다.`; renderSaved();
+});
 
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.v); });
 segs('#sex', 'sex'); segs('#len', 'len');
