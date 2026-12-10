@@ -135,6 +135,24 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .hx .ln.mv i{background:var(--acc)}
 .hx b{font:900 17px "Noto Serif KR",serif;display:block}.hx small{color:var(--mute);font-size:12px}
 @media(max-width:520px){.mon{grid-template-columns:repeat(2,minmax(0,1fr))}.dang{grid-template-columns:1fr}.hx .lines{width:60px}}
+.tip{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:4px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle;padding:0}
+.tipbox{display:block;margin:6px 0;padding:10px 12px;border-radius:10px;background:light-dark(#eef4fb,#1f2733);border:1px solid light-dark(#cfe0f3,#33445a);font-size:14px;font-weight:400;color:var(--ink)}
+.lead{font-size:17px;line-height:1.7;margin:12px 0;padding:14px;border-radius:12px;background:light-dark(#f6f2ea,#24272f)}
+.area{display:grid;gap:10px}
+.area>div{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.area b{display:block;font-size:16px;margin-bottom:4px}
+.area p{margin:0}
+.lk{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 10px;font-size:15px}
+.lk dt{color:var(--mute)}.lk dd{margin:0;font-weight:600}
+details.more{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+details.more>summary{cursor:pointer;min-height:46px;display:flex;align-items:center;font-weight:700}
+details.more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+.qpills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.qpills button{min-height:40px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
+.qpills button[aria-pressed=true]{background:light-dark(#2b6a4d,#3f8f69);border-color:transparent;color:#fff}
+.answer{padding:14px;border-radius:12px;border:2px solid var(--c, var(--acc));background:var(--card);margin:12px 0}
+.answer b{display:block;font-size:15px;color:var(--mute);margin-bottom:4px}
+.answer p{margin:0;font-size:17px;line-height:1.65}
 .eq2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dolc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .dolc button{min-width:48px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 20px "Noto Serif KR",serif;cursor:pointer;color:var(--ink)}
@@ -143,7 +161,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 <div class="tabs" id="tabs" role="navigation" aria-label="기능 선택">
   <div class="grp"><button type="button" data-g="name" aria-pressed="true">이름</button><button type="button" data-g="luck" aria-pressed="false">운세</button><button type="button" class="svb" data-v="save" aria-pressed="false">저장 목록</button></div>
   <div class="sub" id="sub-name"><button type="button" data-v="gam" aria-pressed="true">감명</button><button type="button" data-v="jak" aria-pressed="false">작명</button><button type="button" data-v="eng" aria-pressed="false">영어</button></div>
-  <div class="sub" id="sub-luck" hidden><button type="button" data-v="gung" aria-pressed="false">궁합</button><button type="button" data-v="sinsu" aria-pressed="false">신수</button><button type="button" data-v="dang" aria-pressed="false">당사주</button><button type="button" data-v="mae" aria-pressed="false">매화역수</button></div>
+  <div class="sub" id="sub-luck" hidden><button type="button" data-v="saju" aria-pressed="false">사주</button><button type="button" data-v="gung" aria-pressed="false">궁합</button><button type="button" data-v="sinsu" aria-pressed="false">신수</button><button type="button" data-v="dang" aria-pressed="false">당사주</button><button type="button" data-v="mae" aria-pressed="false">매화역수</button></div>
 </div>
 <section class="card" id="incard" aria-labelledby="h-in">
   <h2 id="h-in">손님 정보</h2>
@@ -197,6 +215,10 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <label class="chk"><input type="checkbox" id="wide"> 이름에 흔히 쓰는 한자 말고도 모든 인명용 한자에서 찾기</label>
     <p class="mute" style="margin:6px 0 0">음은 쉼표로 여러 개 넣을 수 있습니다. 비워 두면 이름에 많이 쓰는 음에서 고릅니다. 생년월일을 넣으면 사주에 맞는 한자를 우선합니다.</p>
   </div>
+  <div id="sajuopt" hidden>
+    <h3 class="rp-h">사주 풀이</h3>
+    <p class="mute" style="margin:0">위에 넣은 생년월일시로 타고난 성격, 다섯 기운(오행), 힘의 세기, 나에게 약이 되는 기운(행운의 색·방향·숫자·어울리는 일)을 쉽게 풀어 드립니다.</p>
+  </div>
   <div id="sinsuopt" hidden>
     <h3 class="rp-h">1년 신수</h3>
     <label class="f" for="syear">볼 해</label><select id="syear"></select>
@@ -244,7 +266,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <p class="mute" style="margin:8px 0 0">영어 이름은 한글 표기로 발음오행과 한글 획수 수리(ㄱ 1획, ㅁ 3획, ㅂ 4획 등 교과서 필순 기준)를 보고, 이름 뜻으로 오행(빛·사랑=火, 물·지혜·평화=水, 나무·꽃·은혜=木, 땅·왕·믿음=土, 보석·강인·승리=金)을 정해 사주와 맞춰 봅니다. 성도 한글 획수로 셉니다.</p>
   </div>
   <p id="err" role="alert"></p>
-  <div class="row"><button class="btn" id="go" type="button">감명하기</button><button class="btn" id="jakgo" type="button" hidden>이름 추천받기</button><button class="btn" id="enggo" type="button" hidden>영어 이름 풀이하기</button><button class="btn" id="gunggo" type="button" hidden>궁합 보기</button><button class="btn" id="sinsugo" type="button" hidden>신수 보기</button><button class="btn" id="danggo" type="button" hidden>당사주 보기</button><button class="ghost" id="ex" type="button">예시 넣기</button></div>
+  <div class="row"><button class="btn" id="go" type="button">감명하기</button><button class="btn" id="jakgo" type="button" hidden>이름 추천받기</button><button class="btn" id="enggo" type="button" hidden>영어 이름 풀이하기</button><button class="btn" id="gunggo" type="button" hidden>궁합 보기</button><button class="btn" id="sajugo" type="button" hidden>사주 풀이 보기</button><button class="btn" id="sinsugo" type="button" hidden>신수 보기</button><button class="btn" id="danggo" type="button" hidden>당사주 보기</button><button class="ghost" id="ex" type="button">예시 넣기</button></div>
 </section>
 
 <style>
@@ -330,12 +352,15 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
   </details>
 </section>
 <section id="gungout" hidden aria-live="polite"></section>
+<section id="sajuout" hidden aria-live="polite"></section>
 <section id="sinsuout" hidden aria-live="polite"></section>
 <section id="dangout" hidden aria-live="polite"></section>
 <section class="card" id="maecard" hidden>
   <h2>매화역수 (梅花易數)</h2>
   <label class="f" for="mq" style="margin-top:0">묻는 일 (선택)</label>
   <input id="mq" placeholder="예: 이번 가게 계약, 진행해도 될까요?" autocomplete="off">
+  <label class="f">질문 종류 (적으면 자동으로 골라집니다)</label>
+  <div class="qpills" id="mcat"></div>
   <label class="f">괘 뽑는 방법</label>
   <div class="seg" id="mway"><button type="button" data-v="now" aria-pressed="true">지금 시각으로</button><button type="button" data-v="num" aria-pressed="false">숫자 두 개로</button></div>
   <div class="eq2" id="mnums" hidden style="margin-top:8px"><div><label class="f" for="mn1">첫째 숫자</label><input id="mn1" inputmode="numeric" placeholder="예: 7"></div><div><label class="f" for="mn2">둘째 숫자</label><input id="mn2" inputmode="numeric" placeholder="예: 3"></div></div>
@@ -361,6 +386,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 <script src="engine.js"></script>
 <script src="en_names.js"></script>
 <script src="luck.js"></script>
+<script src="explain.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -542,7 +568,7 @@ function run(fromJak, preset) {
   }
   h += `<div class="card"><h2>이름 명식</h2><div class="nm">${chars.map((c, i) => `<div class="nc"><div class="h">${esc(c.hj)}</div><div><b>${esc((c.hun ?? hunOf(c.hj)))}</b></div><div class="r">${esc(c.hg)} · ${c.won}획 · ${r.yy[i]}</div>
       <div><span class="e-${c.el} chipel">자원 ${c.el}</span></div><div style="margin-top:4px"><span class="e-${r.sound[i]} chipel">발음 ${r.sound[i] || '-'}</span></div></div>`).join('')}</div></div>`;
-  h += `<div class="card"><h2>수리 4격 (원형이정)</h2><div class="gy">${r.gyeok.map(g => `<div class="g"><span class="gd g${g.g}">${GD[g.g]}</span><div class="mute">${g.k} · ${g.t}</div><div class="n">${g.s}<span style="font-size:18px"> ${g.name}</span></div>${g.n !== g.s ? `<div class="mute">합계 ${g.n}획 → ${g.s}수</div>` : ''}<p>${g.desc}</p></div>`).join('')}</div></div>`;
+  h += `<div class="card"><h2>수리 4격 (원형이정)${TI('수리')}</h2><div class="gy">${r.gyeok.map((g, gi) => `<div class="g"><span class="gd g${g.g}">${GD[g.g]}</span><div class="mute">${g.k} · ${g.t}</div><div class="n">${g.s}<span style="font-size:18px"> ${g.name}</span></div>${g.n !== g.s ? `<div class="mute">합계 ${g.n}획 → ${g.s}수</div>` : ''}<p>${g.desc}</p><p style="color:var(--mute)">${X.PERIOD_TXT[gi][g.g]}</p></div>`).join('')}</div></div>`;
   const flowH = chars.map((c, i) => `<span class="e-${r.sound[i]} chipel">${esc(c.hg)} ${r.sound[i] || '-'}</span>${i < chars.length - 1 ? `<em>→ ${r.flow[i] || '무관'} →</em>` : ''}`).join('');
   h += `<div class="card"><h2>발음오행 · 음양</h2><p class="mute" style="margin-top:-6px">${st.std === 'unhae' ? '운해본' : '훈민정음 해례본'} 기준</p><div class="flow">${flowH}</div>
     <p>${r.flow.includes('상극') ? '소리 사이에 서로 극하는 관계가 있어 부르는 기운이 부딪힙니다.' : r.flow.every(f => f === '상생') ? '소리가 서로 생해 주어 흐름이 매우 좋습니다.' : '소리 흐름에 크게 부딪히는 곳은 없습니다.'}</p>
@@ -550,6 +576,13 @@ function run(fromJak, preset) {
     <p>${r.mixed ? '획수의 음(짝수)과 양(홀수)이 섞여 조화롭습니다.' : '획수가 모두 ' + r.yy[0] + '으로 치우쳐 음양 조화가 부족합니다.'}</p></div>`;
   if (sj) h += `<div class="card"><h2>${JA}과 사주 조화</h2>${r.jaNotes.map(n => `<p><b class="serif" style="font-size:20px">${esc(n.c.hj)}</b> <span class="e-${n.c.el} chipel">${n.c.el}</span> — ${n.why}${n.v >= 0.75 ? ' (좋음)' : n.v <= 0.25 ? ' (불리)' : ''}</p>`).join('')}<p class="mute">이름 글자(성 제외)의 ${JA}이 사주의 용신·희신이나 없는 오행을 채워 주면 좋고, 기신이나 이미 많은 오행이면 불리하게 봅니다.</p></div>`;
   const LIFE = ['초년운', '청년운', '중년운', '말년운'], AGE = ['0~20세', '20~40세', '40~60세', '60세 이후'];
+  const goodP = r.gyeok.map((g, i) => g.g === 2 ? LIFE[i] : null).filter(Boolean), badP = r.gyeok.map((g, i) => g.g === 0 ? LIFE[i] : null).filter(Boolean);
+  const nameStory = `<b style="display:block;margin-bottom:4px">이름 총평</b>` +
+    (goodP.length === 4 ? '초년부터 말년까지 수리가 모두 길해 평생 운의 바탕이 든든한 이름입니다. ' : goodP.length ? `${goodP.join('·')}이 특히 좋은 이름입니다. ` : '') +
+    (badP.length ? `${badP.join('·')}에는 수리가 약해 그 시기에 고비가 있을 수 있으니 미리 대비하면 좋습니다. ` : '') +
+    (r.flow.includes('상극') ? '부르는 소리 사이에 부딪침이 있어 듣는 느낌이 조금 거칠 수 있습니다. ' : '부르는 소리의 흐름이 부드럽습니다. ') +
+    (r.mixed ? '획수의 음양이 고루 섞여 균형이 잡혀 있습니다. ' : '획수의 음양이 한쪽으로 치우쳐 아쉽습니다. ') +
+    (sj && r.jaNotes.length ? (r.jaNotes.some(n => n.v >= 0.75) ? '특히 이름 글자가 사주에 필요한 기운을 채워 주어 타고난 부족함을 보완합니다.' : r.jaNotes.some(n => n.v <= 0.25) ? '다만 이름 글자의 기운이 사주에 부담이 되는 쪽이라 아쉬움이 있습니다.' : '이름 글자의 기운은 사주와 무난하게 어울립니다.') : '');
   const MK = { 2: ['◎', '좋음', 'ok'], 1: ['○', '보통', 'mid'], 0: ['△', '주의', 'bad'] };
   const soundG = r.flow.includes('상극') ? 0 : r.flow.every(f => f === '상생') ? 2 : 1;
   const jaAvg = sj ? r.jaNotes.reduce((a, n) => a + n.v, 0) / r.jaNotes.length : null;
@@ -560,6 +593,7 @@ function run(fromJak, preset) {
   rows.push(['음양', r.mixed ? 2 : 0, r.yy.join(' '), r.mixed ? '음과 양이 고루 섞여 조화롭습니다' : '한쪽으로 치우쳐 있습니다']);
   if (sj) rows.push([JA, jaG, r.jaNotes.map(n => n.c.hj + n.c.el).join(' '), r.jaNotes.map(n => n.c.hj + ' ' + n.why).join(', ')]);
   h += `<div class="card rp"><h2>상담용 요약</h2>
+    <p class="lead">${nameStory}</p>
     <div class="rp-head"><div class="rp-nm">${chars.map(c => `<div><b class="serif">${esc(c.hj)}</b><span>${esc((c.hun ?? hunOf(c.hj)))}</span></div>`).join('')}</div>
       <div class="rp-score"><b>${r.total}</b><span>점</span><em>${vt}</em></div></div>
     <h3 class="rp-h">운의 흐름</h3>
@@ -569,11 +603,11 @@ function run(fromJak, preset) {
     <div class="glance">${rows.map(([k, g, a, b]) => `<div><span class="dot ${k === '사주' ? 'info' : MK[g][2]}">${k === '사주' ? '◇' : MK[g][0]}</span><b>${k}</b><span class="ga">${esc(a)}</span><span class="gb">${esc(b)}</span></div>`).join('')}</div>
     <div class="row"><button class="btn" id="cp" type="button">요약 글로 복사</button><span class="mute" id="cpm"></span></div>
     <details style="margin-top:8px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">복사될 글 미리 보기</summary><div class="sum" id="sumtx"></div></details></div>`;
-  const sum = `【 이름 감명 】 ${nameHg} (${nameHj}${preset && preset.sub ? ' · ' + preset.sub : ''})\n` + chars.map(c => `  ${c.hj} ${(c.hun ?? hunOf(c.hj))} (${c.won}획)`).join('\n') +
+  const sum0 = 0; const sum = `【 이름 감명 】 ${nameHg} (${nameHj}${preset && preset.sub ? ' · ' + preset.sub : ''})\n` + chars.map(c => `  ${c.hj} ${(c.hun ?? hunOf(c.hj))} (${c.won}획)`).join('\n') +
     `\n종합 ${r.total}점 — ${vt}\n\n◆ 운의 흐름\n` +
     r.gyeok.map((g, i) => `${MK[g.g][0]} ${LIFE[i]} (${AGE[i]}) : ${g.s}수 ${g.name} · ${GD[g.g]}\n    ${g.desc}`).join('\n') +
     `\n\n◆ 한눈에 보기\n` + rows.map(([k, g, a, b]) => `${k === '사주' ? '◇' : MK[g][0]} ${k} : ${a}\n    ${b}`).join('\n') +
-    `\n\n(◎ 좋음 ○ 보통 △ 주의)`;
+    `\n\n▶ ${nameStory.replace(/<[^>]+>/g, '')}\n\n(◎ 좋음 ○ 보통 △ 주의)`;
   const hasBack = preset ? preset.back != null : st.fromJak != null;
   const back = hasBack ? '<div class="backbar"><button type="button" data-back="1">← 추천 이름으로 돌아가기</button></div>' : '';
   T.innerHTML = back + h + (back ? back.replace('backbar', 'backbar" style="position:static') : ''); T.hidden = false;
@@ -734,23 +768,23 @@ $('#jakout').addEventListener('click', e => {
   }
 });
 $('#jakgo').addEventListener('click', runJak);
-const GROUP = { gam: 'name', jak: 'name', eng: 'name', gung: 'luck', sinsu: 'luck', dang: 'luck', mae: 'luck' };
-st.lastIn = { name: 'gam', luck: 'sinsu' };
+const GROUP = { gam: 'name', jak: 'name', eng: 'name', saju: 'luck', gung: 'luck', sinsu: 'luck', dang: 'luck', mae: 'luck' };
+st.lastIn = { name: 'gam', luck: 'saju' };
 function setMode(m) {
   st.mode = m;
   const grp = GROUP[m]; if (grp) st.lastIn[grp] = m;
   $('#tabs').querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
   $('#tabs').querySelectorAll('button[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === grp));
   $('#sub-name').hidden = grp === 'luck'; $('#sub-luck').hidden = grp !== 'luck';
-  const gu = m === 'gung', luckIn = ['gung', 'sinsu', 'dang'].includes(m), mae = m === 'mae';
+  const gu = m === 'gung', luckIn = ['saju', 'gung', 'sinsu', 'dang'].includes(m), mae = m === 'mae';
   $('#gungopt').hidden = !gu; $('#gunggo').hidden = !gu; $('#gungout').hidden = !gu || !$('#gungout').innerHTML;
-  [['sinsu', '#sinsuopt', '#sinsugo', '#sinsuout'], ['dang', '#dangopt', '#danggo', '#dangout']].forEach(([k, o, b, out]) => { $(o).hidden = m !== k; $(b).hidden = m !== k; $(out).hidden = m !== k || !$(out).innerHTML; });
+  [['saju', '#sajuopt', '#sajugo', '#sajuout'], ['sinsu', '#sinsuopt', '#sinsugo', '#sinsuout'], ['dang', '#dangopt', '#danggo', '#dangout']].forEach(([k, o, b, out]) => { $(o).hidden = m !== k; $(b).hidden = m !== k; $(out).hidden = m !== k || !$(out).innerHTML; });
   $('#maecard').hidden = !mae; $('#maeout').hidden = !mae || !$('#maeout').innerHTML;
   document.querySelector('#incard .grid2').hidden = luckIn; if (gu) fillPicks();
   const j = m === 'jak', g = m === 'gam', en = m === 'eng';
   $('#givw').hidden = !g; $('#jakopt').hidden = !j; $('#jakgo').hidden = !j; $('#go').hidden = !g; $('#ex').hidden = !g;
   const sv = m === 'save';
-  $('#incard').hidden = sv || mae; $('#savelist').hidden = !sv; if (sv) { $('#sinsuout').hidden = true; $('#dangout').hidden = true; $('#maeout').hidden = true; $('#gungout').hidden = true; $('#out').hidden = true; $('#jakout').hidden = true; $('#englist').hidden = true; $('#engout').hidden = true; renderSaved(); }
+  $('#incard').hidden = sv || mae; $('#savelist').hidden = !sv; if (sv) { $('#sajuout').hidden = true; $('#sinsuout').hidden = true; $('#dangout').hidden = true; $('#maeout').hidden = true; $('#gungout').hidden = true; $('#out').hidden = true; $('#jakout').hidden = true; $('#englist').hidden = true; $('#engout').hidden = true; renderSaved(); }
   $('#engopt').hidden = !en; $('#enggo').hidden = !en; $('#pick').hidden = en || luckIn;
   $('#out').hidden = !g || !$('#out').innerHTML; $('#jakout').hidden = !j || !$('#jakout').innerHTML;
   $('#englist').hidden = !en || !$('#englist').innerHTML; $('#engout').hidden = !en || !$('#engout').innerHTML;
@@ -876,7 +910,7 @@ function loadClient(r, mode) {
   [['#cal', 'cal', r.cal || 'solar'], ['#tmode', 'tmode', r.tmode || 'clock']].forEach(([id, k, v]) => { st[k] = v; $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); });
   $('#leapw').hidden = st.cal !== 'lunar'; $('#tclock').hidden = st.tmode !== 'clock'; $('#tbranch').hidden = st.tmode !== 'branch';
   $('#clabel').value = r.label; st.curId = r.id; $('#savenew').hidden = false; $('#savebtn').textContent = '저장 (고친 내용 덮어쓰기)'; $('#savemsg').textContent = `'${r.label}' 불러왔습니다.`;
-  ['#out', '#jakout', '#englist', '#engout', '#gungout', '#sinsuout', '#dangout'].forEach(x => $(x).innerHTML = '');
+  ['#out', '#jakout', '#englist', '#engout', '#gungout', '#sajuout', '#sinsuout', '#dangout'].forEach(x => $(x).innerHTML = '');
   setMode(mode); siLabel(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 const TMLBL = r => r.tmode === 'branch' ? E.SI[+r.branch].k : r.tmode === 'clock' && r.bt ? r.bt : '시간 모름';
@@ -888,7 +922,7 @@ function renderSaved() {
     return `<div class="svi" data-id="${esc(r.id)}"><div class="svi-h"><b>${esc(r.label)}</b><span class="mute">${esc(r.at || '')} 저장</span></div>
       <div>${r.sur ? esc(r.sur) + '씨 · ' : ''}${r.cal === 'lunar' ? '음력' + (r.leap ? '(윤달)' : '') : '양력'} ${esc(r.by)}.${esc(r.bm)}.${esc(r.bd)} · ${esc(TMLBL(r))}</div>
       ${sj ? `<div class="svi-gz">${sj.pillars.map(p => p.gz).filter(Boolean).map(g => `<span>${g}</span>`).join(' ')}</div><div class="mute" style="font-size:14px">${sj.label} · 용신 ${sj.yong} · 희신 ${sj.hee} · 기신 ${sj.gi}</div>` : ''}
-      <div class="acts"><button class="ghost" type="button" data-go="gam">감명</button><button class="ghost" type="button" data-go="jak">작명</button><button class="ghost" type="button" data-go="eng">영어</button><button class="ghost" type="button" data-go="gung">궁합</button><button class="ghost" type="button" data-go="sinsu">신수</button><button class="ghost" type="button" data-go="dang">당사주</button><button class="ghost del" type="button" data-del="1">삭제</button></div></div>`; }).join('');
+      <div class="acts"><button class="ghost" type="button" data-go="gam">감명</button><button class="ghost" type="button" data-go="jak">작명</button><button class="ghost" type="button" data-go="eng">영어</button><button class="ghost" type="button" data-go="saju">사주</button><button class="ghost" type="button" data-go="gung">궁합</button><button class="ghost" type="button" data-go="sinsu">신수</button><button class="ghost" type="button" data-go="dang">당사주</button><button class="ghost del" type="button" data-del="1">삭제</button></div></div>`; }).join('');
 }
 $('#svq').addEventListener('input', renderSaved);
 $('#svl').addEventListener('click', e => {
@@ -1005,13 +1039,26 @@ function runGung() {
   if (fG === 2) tips.push(biz ? '서로 부족한 부분을 채워 주니, 잘하는 일을 나누어 맡으면 성과가 큽니다.' : '서로 부족한 기운을 채워 주니, 함께할수록 마음이 안정됩니다.');
   if (yG === 2) tips.push('서로에게 꼭 필요한 기운을 지닌 사이라, 곁에 있으면 일이 잘 풀리는 인연입니다.');
   if (!tips.length) tips.push('큰 장애는 없으니 서로의 다른 점을 존중하면 좋은 관계로 이어집니다.');
-  const sum = `【 ${biz ? '동업' : ''}궁합 】 ${aName} · ${bName}\n종합 ${total}점 — ${vt[0]}\n${vt[1]}\n\n` +
+  const ga = A.pillars[2].gz[0], gb = B.pillars[2].gz[0], ea = A.me, eb = B.me;
+  let gk, gx = aName, gy = bName;
+  if (GANHAP.some(p => p.includes(ga) && p.includes(gb) && ga !== gb)) gk = '합';
+  else if (ea === eb) gk = '같음';
+  else if (E.EL[(E.EL.indexOf(ea) + 1) % 5] === eb) gk = '생';
+  else if (E.EL[(E.EL.indexOf(eb) + 1) % 5] === ea) { gk = '생'; gx = bName; gy = aName; }
+  else if (E.EL[(E.EL.indexOf(ea) + 2) % 5] === eb) gk = '극';
+  else { gk = '극'; gx = bName; gy = aName; }
+  const story = X.GUNG[gk][biz ? 'biz' : 'love'].replace(/\{A\}님/g, nim(gx)).replace(/\{B\}님/g, nim(gy));
+  tips.unshift(X.GUNG[gk].tip);
+  const sum = `【 ${biz ? '동업' : ''}궁합 】 ${aName} · ${bName}\n종합 ${total}점 — ${vt[0]}\n${vt[1]}\n\n${story}\n\n` +
     `${aName}: ${A.pillars.map(p => p.gz).filter(Boolean).join(' ')} (${TTI[A.pillars[0].gz[1]]}띠)\n${bName}: ${B.pillars.map(p => p.gz).filter(Boolean).join(' ')} (${TTI[B.pillars[0].gz[1]]}띠)\n\n` +
     items.map(([k, r]) => `${MKg[r[1]][0]} ${k} : ${r[0]}\n    ${r[2]}`).join('\n') + `\n\n◆ 조언\n` + tips.map(t => '· ' + t).join('\n') + `\n\n(◎ 좋음 ○ 보통 △ 주의)`;
   $('#gungout').innerHTML = `<div class="card rp"><h2>${biz ? '동업 궁합' : '궁합'} 풀이</h2>
     <div class="gp">${card(aName, A)}${card(bName, B)}</div>
     <div class="gheart"><div class="ring">${ring(total)}<b>${total}<small>/ 100</small></b></div></div>
     <p class="verdict" style="text-align:center">${vt[0]}</p><p style="text-align:center;margin:4px 0 0">${vt[1]}</p>
+    <h3 class="rp-h">두 분은 어떤 사람인가${TI('일간')}</h3>
+    <div class="area"><div><b>${esc(aName)} — ${X.DAY[A.pillars[2].gz[0]].one}</b><p>${X.DAY[A.pillars[2].gz[0]].body}</p></div><div><b>${esc(bName)} — ${X.DAY[B.pillars[2].gz[0]].one}</b><p>${X.DAY[B.pillars[2].gz[0]].body}</p></div></div>
+    <p class="lead">${story}</p>
     <h3 class="rp-h">하나씩 살펴보기</h3>
     <div class="gf">${items.map(([k, r, pt], i) => { const mx = [W.dg, W.dz, W.yz, W.fill, W.yong][i]; return `<div><span class="dot ${MKg[r[1]][1]}">${MKg[r[1]][0]}</span><span class="gt">${esc(k)} — ${esc(r[0])}</span><span class="gp2">${Math.round(pt)}/${mx}</span><span class="gd">${esc(r[2])}</span></div>`; }).join('')}</div>
     <h3 class="rp-h">조언</h3>${tips.map(t => `<p style="margin:6px 0">· ${t}</p>`).join('')}
@@ -1037,26 +1084,33 @@ function runSinsu() {
   if (!sj) { $('#err').textContent = '생년월일을 먼저 넣어 주세요.'; return; }
   const y = +$('#syear').value, r = Luck.sinsu(sj, y, window), nm = $('#clabel').value.trim() || '손님';
   const best = [...r.months].sort((a, b) => b.s - a.s).slice(0, 3).map(m => m.n + '월'), worst = [...r.months].sort((a, b) => a.s - b.s).slice(0, 2).map(m => m.n + '월');
-  const html = `<div class="card rp"><h2>${y}년 ${r.ygz}년 신수</h2>
+  const yEl = E.EL[Math.floor('甲乙丙丁戊己庚辛壬癸'.indexOf(r.ygz[0]) / 2)];
+  const hOrg = (yEl === sj.gi || E.EL[(E.EL.indexOf(yEl) + 2) % 5] === sj.me) ? X.ORGAN[sj.me] : (sj.lack.length ? X.ORGAN[sj.lack[0]] : '');
+  const html = `<div class="card rp"><h2>${y}년 ${r.ygz}년 신수${TI('세운')}</h2>
     <div class="yr"><div class="ring">${ring(r.score)}<b>${r.score}<small>/ 100</small></b></div>
       <div><p class="mute" style="margin:0">${esc(nm)} · ${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')} · ${Luck.TTI[sj.pillars[0].gz[1]]}띠</p>
       <p class="verdict">${r.grade}</p><div class="stars">${starTxt(r.st)}</div>
       <p style="margin:4px 0 0">${r.ygz}년은 일간 ${sj.pillars[2].gz[0]}에게 <b>${r.tgG}</b>(겉) · <b>${r.tgZ}</b>(속)의 해입니다.</p></div></div>
-    ${r.samjae ? `<div class="warn"><b>삼재 주의 — ${r.samjae}</b><br>${Luck.TTI[sj.pillars[0].gz[1]]}띠는 ${y}년이 삼재에 듭니다. 큰 계약·이사·투자는 신중히 하고, 건강과 안전에 마음을 쓰세요.</div>` : ''}
-    <h3 class="rp-h">올해의 흐름</h3>
-    <div class="glance">
-      <div><span class="dot ${r.st >= 4 ? 'ok' : r.st >= 3 ? 'mid' : 'bad'}">${r.st >= 4 ? '◎' : r.st >= 3 ? '○' : '△'}</span><b>겉으로 드러나는 일</b><span class="ga">${r.tgG} · ${Luck.TEN[r.tgG].k}</span><span class="gb">${r.themeG}</span></div>
-      <div><span class="dot ${r.st >= 4 ? 'ok' : r.st >= 3 ? 'mid' : 'bad'}">${r.st >= 4 ? '◎' : r.st >= 3 ? '○' : '△'}</span><b>생활과 실속</b><span class="ga">${r.tgZ} · ${Luck.TEN[r.tgZ].k}</span><span class="gb">${r.themeZ}</span></div>
-      ${r.rel.map(t => `<div><span class="dot info">◇</span><b>올해의 변화</b><span class="ga" style="grid-column:3">${t}</span></div>`).join('')}
+    ${r.samjae ? `<div class="warn"><b>삼재 주의 — ${r.samjae}</b>${TI('삼재')}<br>${Luck.TTI[sj.pillars[0].gz[1]]}띠는 ${y}년이 삼재에 듭니다. 큰 계약·이사·투자는 신중히 하고, 건강과 안전에 마음을 쓰십시오.</div>` : ''}
+    <p class="lead"><b>올해 한마디 — "${X.SIN[r.tgG].one}"</b><br>${r.score >= 55 ? '올해 기운은 손님에게 도움이 되는 편입니다. 아래 좋은 점을 적극적으로 살리십시오.' : '올해 기운은 손님에게 다소 부담이 되는 편입니다. 아래 조심할 점을 먼저 챙기면 무난히 넘어갑니다.'} ${r.themeG}</p>
+    <h3 class="rp-h">분야별로 보는 올해 운${TI('십신')}</h3>
+    <div class="area">
+      <div><b>일 · 직장 · 사업</b><p>${X.SIN[r.tgG].work}</p></div>
+      <div><b>재물</b><p>${X.SIN[r.tgZ].money}</p></div>
+      <div><b>건강</b><p>${X.SIN[r.tgG].health}${hOrg ? ` 올해는 특히 <b style="display:inline">${hOrg}</b>을(를) 살피십시오.` : ''}</p></div>
+      <div><b>가족 · 사람 관계</b><p>${X.SIN[r.tgZ].rel}</p></div>
+      ${r.rel.map(t => `<div><b>올해의 변화${TI('충')}</b><p>${t}</p></div>`).join('')}
     </div>
+    <h3 class="rp-h">올해 행운을 부르는 것${TI('용신')}</h3>
+    <dl class="lk"><dt>행운의 색</dt><dd>${X.LUCKY[sj.yong].color}</dd><dt>좋은 방향</dt><dd>${X.LUCKY[sj.yong].dir}</dd><dt>행운의 숫자</dt><dd>${X.LUCKY[sj.yong].num}</dd><dt>생활 습관</dt><dd>${X.LUCKY[sj.yong].life}</dd></dl>
     <p style="margin:12px 0 0">좋은 달: <b>${best.join(', ')}</b> · 조심할 달: <b>${worst.join(', ')}</b></p>
     <h3 class="rp-h">달마다 보는 운 (음력 달 기준)</h3>
-    <div class="mon">${r.months.map(m => `<div class="mo s${m.st}"><b>${m.n}월</b> <span class="mute" style="font-size:12px">${m.solar}경</span><div class="gz">${m.gz}</div><div class="st">${starTxt(m.st)}</div><p>${m.tg} · ${m.k}${m.note ? ' · ' + m.note : ''}</p></div>`).join('')}</div>
+    <div class="mon">${r.months.map(m => `<div class="mo s${m.st}"><b>${m.n}월</b> <span class="mute" style="font-size:12px">${m.solar}경</span><div class="gz">${m.gz}</div><div class="st">${starTxt(m.st)}</div><p>${m.tg} · ${m.k}${m.note ? ' · ' + m.note : ''}</p><p style="color:var(--ink);margin-top:4px">${X.SIN[m.tg].month}</p></div>`).join('')}</div>
     <p class="mute">월운은 그달의 간지가 손님 사주(용신·기신, 일지와의 충·합)에 맞는지와 올해 운을 함께 보아 정했습니다.</p>
     ${copyHTML('신수 풀이 글로 복사')}</div>`;
   const txt = `【 ${y}년 ${r.ygz}년 신수 】 ${nm}\n사주 ${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')}\n올해 운 ${r.score}점 ${starTxt(r.st)} — ${r.grade}\n` +
-    (r.samjae ? `※ 삼재: ${r.samjae}\n` : '') + `\n◆ 겉으로 드러나는 일 (${r.tgG})\n${r.themeG}\n◆ 생활과 실속 (${r.tgZ})\n${r.themeZ}\n` + (r.rel.length ? '◆ 변화\n' + r.rel.map(t => '· ' + t).join('\n') + '\n' : '') +
-    `\n◆ 달마다 보는 운\n` + r.months.map(m => `${m.n}월(${m.solar}경) ${m.gz} ${starTxt(m.st)} ${m.tg}${m.note ? ' · ' + m.note : ''}`).join('\n') + `\n\n좋은 달: ${best.join(', ')} / 조심할 달: ${worst.join(', ')}`;
+    (r.samjae ? `※ 삼재: ${r.samjae}\n` : '') + `\n올해 한마디: "${X.SIN[r.tgG].one}"\n${r.themeG}\n\n◆ 일·직장·사업\n${X.SIN[r.tgG].work}\n◆ 재물\n${X.SIN[r.tgZ].money}\n◆ 건강\n${X.SIN[r.tgG].health}${hOrg ? ' 특히 ' + hOrg + '을(를) 살피십시오.' : ''}\n◆ 가족·사람 관계\n${X.SIN[r.tgZ].rel}\n◆ 행운: ${X.LUCKY[sj.yong].color} / ${X.LUCKY[sj.yong].dir} / 숫자 ${X.LUCKY[sj.yong].num}\n` + (r.rel.length ? '◆ 변화\n' + r.rel.map(t => '· ' + t).join('\n') + '\n' : '') +
+    `\n◆ 달마다 보는 운\n` + r.months.map(m => `${m.n}월(${m.solar}경) ${m.gz} ${starTxt(m.st)} — ${X.SIN[m.tg].month}${m.note ? ' (' + m.note + ')' : ''}`).join('\n') + `\n\n좋은 달: ${best.join(', ')} / 조심할 달: ${worst.join(', ')}`;
   const box = $('#sinsuout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
 }
 $('#sinsugo').addEventListener('click', runSinsu);
@@ -1072,11 +1126,11 @@ function runDang() {
   const sum = good >= 3 ? '좋은 별이 많아 평생 복이 두터운 사주입니다.' : bad >= 2 ? '조심할 별이 있어 고비가 있으나, 그때를 알고 대비하면 넘길 수 있습니다.' : '좋은 때와 조심할 때가 고루 섞인 무난한 사주입니다.';
   const html = `<div class="card rp"><h2>당사주 (唐四柱)</h2>
     <p class="mute" style="margin:-4px 0 10px">${esc(nm)} · 음력 ${lu.getYear()}년 ${lu.getMonth() < 0 ? '윤' : ''}${lm}월 ${ld}일 · ${Luck.TTI[yz]}띠${hi != null ? ' · ' + E.SI[hi].k : ' · 시 모름'}</p>
-    <div class="dang">${r.map(x => `<div class="ds g${x.star[2]}"><div class="mute">${x.period[0]} · ${x.period[2]}</div><div class="seal">${x.star[1]}</div><b>${x.star[0]}</b> <span class="mute">${x.star[3]}</span><p>${x.star[4]}</p></div>`).join('')}</div>
+    <div class="dang">${r.map(x => `<div class="ds g${x.star[2]}"><div class="mute">${x.period[0]} · ${x.period[2]}</div><div class="seal">${x.star[1]}</div><b>${x.star[0]}</b> <span class="mute">${x.star[3]}</span><p><b style="font-size:16px">${X.DANG[x.star[1]].p[PIDX(x.period[0])]}</b></p><p>${x.star[4]}</p><p class="mute" style="margin-top:6px">어울리는 일: ${X.DANG[x.star[1]].job}</p></div>`).join('')}</div>
     <h3 class="rp-h">평생 총평</h3><p>${sum}</p>
     <p class="mute">당사주는 태어난 해의 띠에서 시작해 음력 생월·생일·생시만큼 열두 별을 짚어 나가 초년·청년·중년·말년의 별을 정합니다.</p>
     ${copyHTML('당사주 풀이 글로 복사')}</div>`;
-  const txt = `【 당사주 】 ${nm} (음력 ${lu.getYear()}.${lm}.${ld}, ${Luck.TTI[yz]}띠)\n` + r.map(x => `◆ ${x.period[0]}(${x.period[2]}) — ${x.star[0]}(${x.star[1]}) ${x.star[3]}\n    ${x.star[4]}`).join('\n') + `\n\n총평: ${sum}`;
+  const txt = `【 당사주 】 ${nm} (음력 ${lu.getYear()}.${lm}.${ld}, ${Luck.TTI[yz]}띠)\n` + r.map(x => `◆ ${x.period[0]}(${x.period[2]}) — ${x.star[0]}(${x.star[1]}) ${x.star[3]}\n    ${X.DANG[x.star[1]].p[PIDX(x.period[0])]} ${x.star[4]}`).join('\n') + `\n\n총평: ${sum}`;
   const box = $('#dangout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
 }
 $('#danggo').addEventListener('click', runDang);
@@ -1095,12 +1149,22 @@ function runMae() {
     up = Y + M + D; lo = Y + M + D + H; mv = lo; how = `음력 ${lu.getYearZhi()}년 ${M}월 ${D}일 ${E.SI[H - 1].k}`;
   }
   const r = Luck.maehwa(up, lo, mv), q = $('#mq').value.trim();
-  const G = ['흉', '평', '길'], v = r.main[1] === 2 && r.byun.rel[1] >= 1 ? '길(吉) — 해도 좋습니다' : r.main[1] === 0 && r.byun.rel[1] === 0 ? '흉(凶) — 미루거나 다시 생각하세요' : '반길(半吉) — 조건을 갖추면 됩니다';
+  const G = ['흉', '평', '길'], v = r.main[1] === 2 && r.byun.rel[1] >= 1 ? '길(吉) — 해도 좋습니다' : r.main[1] === 0 && r.byun.rel[1] === 0 ? '흉(凶) — 미루거나 다시 생각하십시오' : '반길(半吉) — 조건을 갖추면 됩니다';
+  const cat = st.mcat || 'etc', catName = cat === 'etc' ? '묻는 일' : X.QCAT.find(c => c.k === cat).n;
+  const ri = X.REL_IDX[r.main[0]], bi = X.REL_IDX[r.byun.rel[0]] ?? ri;
+  const ans1 = X.MQ[cat][ri], ans2 = bi === ri ? '' : (bi <= 2 ? '다만 끝에 가서는 ' : '그러나 끝에 가서는 ') + X.MQ[cat][bi].replace(/입니다\.$/, '입니다.');
+  const yn = +Object.keys(Luck.TRI).find(k => Luck.TRI[k] === r.yongT);
+  const when = ri <= 1 ? `빠르면 ${yn}일, 늦어도 ${yn}주 안에 움직임이 있습니다.` : ri === 2 ? `${yn}주 안팎에 결과가 보입니다.` : ri === 3 ? `${yn}달 정도 걸립니다.` : `${yn}달은 지나야 풀리기 시작합니다.`;
+  const helpEl = E.EL[(E.EL.indexOf(r.cheT.el) + 4) % 5];
   const html = `<div class="card rp"><h2>매화역수 풀이</h2>
     ${q ? `<p style="margin:-4px 0 6px"><b>묻는 일:</b> ${esc(q)}</p>` : ''}<p class="mute" style="margin:0 0 10px">${how} · 움직이는 효: ${r.mv}효 (빨간 줄)</p>
     <div class="hexes">${hexHTML('본괘 · 지금', r.ben, r.mv)}${hexHTML('호괘 · 과정', r.ho)}${hexHTML('변괘 · 결과', r.byun)}</div>
     <p class="verdict" style="text-align:center;margin-top:14px">${v}</p>
-    <h3 class="rp-h">체용(나와 일)으로 보기</h3>
+    <div class="answer" style="--c:${['var(--fire)', 'var(--earth)', 'var(--wood)'][r.main[1]]}"><b>${catName} 질문에 대한 답</b><p>${ans1} ${ans2}</p></div>
+    <dl class="lk"><dt>언제쯤</dt><dd>${when}</dd><dt>도움 되는 것</dt><dd>${X.LUCKY[helpEl].color} · ${X.LUCKY[helpEl].dir}</dd></dl>
+    <details class="more"><summary>괘 흐름 자세히 보기</summary>
+    <p><b>지금</b> — ${r.ben.hex[2]}(${r.ben.hex[3]}): ${r.ben.hex[5]}</p><p><b>과정</b> — ${r.ho.hex[2]}: ${r.ho.hex[5]}</p><p><b>결과</b> — ${r.byun.hex[2]}: ${r.byun.hex[5]}</p></details>
+    <h3 class="rp-h">체용(나와 일)으로 보기${TI('체용')}</h3>
     <div class="glance">
       <div><span class="dot info">體</span><b>체 (나)</b><span class="ga">${r.che} ${r.cheT.h}(${r.cheT.s}) · ${r.cheT.el}</span><span class="gb">움직이지 않는 괘가 나 자신입니다.</span></div>
       <div><span class="dot info">用</span><b>용 (일)</b><span class="ga">${r.che === '상괘' ? '하괘' : '상괘'} ${r.yongT.h}(${r.yongT.s}) · ${r.yongT.el}</span><span class="gb">움직이는 효가 있는 괘가 묻는 일입니다.</span></div>
@@ -1111,11 +1175,61 @@ function runMae() {
     <h3 class="rp-h">괘 풀이</h3>
     <p><b>본괘 ${r.ben.hex[2]}(${r.ben.hex[3]})</b> — ${r.ben.hex[5]}</p><p><b>변괘 ${r.byun.hex[2]}(${r.byun.hex[3]})</b> — ${r.byun.hex[5]}</p>
     ${copyHTML('매화역수 풀이 글로 복사')}</div>`;
-  const txt = `【 매화역수 】 ${q ? '묻는 일: ' + q + '\n' : ''}${how}, ${r.mv}효 동\n판단: ${v}\n\n본괘(지금) ${r.ben.hex[2]} ${r.ben.hex[3]} — ${r.ben.hex[5]}\n호괘(과정) ${r.ho.hex[2]} — ${r.ho.hex[5]}\n변괘(결과) ${r.byun.hex[2]} — ${r.byun.hex[5]}\n\n체용: 체 ${r.cheT.h}(${r.cheT.el}) · 용 ${r.yongT.h}(${r.yongT.el}) — ${r.main[0]}: ${r.main[2]}\n결과: ${r.byun.rel[0]} — ${r.byun.rel[2]}`;
+  const txt = `【 매화역수 】 ${q ? '묻는 일: ' + q + '\n' : ''}${how}, ${r.mv}효 동\n판단: ${v}\n\n▶ ${catName} 질문에 대한 답\n${ans1} ${ans2}\n언제쯤: ${when}\n도움 되는 것: ${X.LUCKY[helpEl].color} · ${X.LUCKY[helpEl].dir}\n\n본괘(지금) ${r.ben.hex[2]} ${r.ben.hex[3]} — ${r.ben.hex[5]}\n호괘(과정) ${r.ho.hex[2]} — ${r.ho.hex[5]}\n변괘(결과) ${r.byun.hex[2]} — ${r.byun.hex[5]}\n\n체용: 체 ${r.cheT.h}(${r.cheT.el}) · 용 ${r.yongT.h}(${r.yongT.el}) — ${r.main[0]}: ${r.main[2]}\n결과: ${r.byun.rel[0]} — ${r.byun.rel[2]}`;
   const box = $('#maeout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
 }
 const ZHI_IDX = z => '子丑寅卯辰巳午未申酉戌亥'.indexOf(z);
 $('#maego').addEventListener('click', runMae);
+
+/* ================= 쉬운 풀이 ================= */
+const X = window.EX;
+const TI = k => X.TERM[k] ? `<button type="button" class="tip" data-t="${k}" aria-label="${k} 뜻 보기">ⓘ</button>` : '';
+document.addEventListener('click', e => {
+  const b = e.target.closest('.tip'); if (!b) return;
+  const nx = b.nextElementSibling;
+  if (nx && nx.classList.contains('tipbox')) { nx.remove(); return; }
+  const sp = document.createElement('span'); sp.className = 'tipbox'; sp.textContent = `${b.dataset.t}: ${X.TERM[b.dataset.t]}`; b.after(sp);
+});
+const nim = v => /님$/.test(v.trim()) ? v.trim() : v.trim() + '님';
+const PIDX = p => ['초년운', '청년운', '중년운', '말년운'].indexOf(p);
+function runSaju() {
+  $('#err').textContent = '';
+  let sj; try { sj = getSaju(); } catch (m) { $('#err').textContent = m; return; }
+  if (!sj) { $('#err').textContent = '생년월일을 먼저 넣어 주세요.'; return; }
+  const g = sj.pillars[2].gz[0], d = X.DAY[g], nm = $('#clabel').value.trim() || '손님', P = [...sj.pillars].reverse();
+  const weakEl = sj.lack.length ? sj.lack : [E.EL.reduce((a, e) => sj.cnt[e] < sj.cnt[a] ? e : a, E.EL[0])];
+  const lk = X.LUCKY[sj.yong];
+  const html = `<div class="card rp"><h2>사주 풀이</h2>
+    <p class="mute" style="margin:-4px 0 10px">${esc(nm)} · 양력 ${sj.solar.join('.')}${sj.timeKnown ? '' : ' · 시간 모름'}</p>
+    <div class="pillars">${P.map(p => p.gz ? `<div class="pl"><div class="k">${p.k}</div><div class="h e-${p.ge}">${p.gz[0]}</div><div class="s">${p.gk} · ${p.ge}</div><div class="h e-${p.ze}">${p.gz[1]}</div><div class="s">${p.zk} · ${p.ze}</div></div>` : `<div class="pl"><div class="k">${p.k}</div><div class="h" style="color:var(--line)">？</div><div class="s">시간 모름</div></div>`).join('')}</div>
+    <p class="lead"><b style="display:block;margin-bottom:4px">한마디로 — "${d.one}"</b>${esc(nim(nm))}은 일간${TI('일간')}이 ${g}(${sj.me}), 곧 <b style="display:inline">${d.sym}</b>의 기운을 타고났습니다. ${d.body}</p>
+    <div class="area">
+      <div><b>타고난 장점</b><p>${d.good}</p></div>
+      <div><b>조심할 점</b><p>${d.weak}.</p></div>
+      <div><b>어울리는 일</b><p>${d.job}</p></div>
+    </div>
+    <h3 class="rp-h">다섯 기운의 균형${TI('오행')}</h3>
+    <div class="els">${E.EL.map(e => `<div class="e-${e}"><span><span class="chipel">${e} ${E.ELK[e]}</span></span><span class="bar"><i style="width:${sj.cnt[e] / 8 * 100}%"></i></span><span>${sj.cnt[e]}</span></div>`).join('')}</div>
+    <div class="area" style="margin-top:10px">${sj.much.map(e => `<div><b>${e}(${E.ELK[e]}) 기운이 많습니다</b><p>${X.MUCH[e]}</p></div>`).join('')}${sj.lack.map(e => `<div><b>${e}(${E.ELK[e]}) 기운이 없습니다</b><p>${X.LACK[e]}</p></div>`).join('')}${!sj.much.length && !sj.lack.length ? '<div><b>고루 갖춘 사주</b><p>다섯 기운이 비교적 고르게 있어 어느 한쪽으로 크게 치우치지 않습니다. 균형 감각이 좋은 사주입니다.</p></div>' : ''}</div>
+    <h3 class="rp-h">힘의 세기 — ${sj.label}${TI(sj.strong ? '신강' : '신약')}</h3>
+    <p>${X.STRENGTH[sj.label]}</p>
+    <h3 class="rp-h">나에게 약이 되는 기운 — ${sj.yong}(${E.ELK[sj.yong]})${TI('용신')}</h3>
+    <p>${esc(nim(nm))}에게는 <b style="display:inline">${sj.yong}</b> 기운이 가장 도움이 되고, 그다음은 ${sj.hee}${TI('희신')} 기운입니다. 반대로 ${sj.gi}${TI('기신')} 기운이 강한 해와 달에는 조심하는 것이 좋습니다. 생활에서 ${sj.yong} 기운을 가까이하는 방법은 이렇습니다.</p>
+    <dl class="lk"><dt>행운의 색</dt><dd>${lk.color}</dd><dt>좋은 방향</dt><dd>${lk.dir}</dd><dt>행운의 숫자</dt><dd>${lk.num}</dd><dt>좋은 계절</dt><dd>${lk.season}</dd><dt>어울리는 분야</dt><dd>${lk.job}</dd><dt>생활 습관</dt><dd>${lk.life}</dd></dl>
+    <h3 class="rp-h">건강</h3>
+    <p>${weakEl.map(e => X.ORGAN[e]).join(', ')} 쪽이 상대적으로 약하기 쉽습니다. 평소에 이곳을 잘 살피고 정기 검진을 받으십시오.</p>
+    ${copyHTML('사주 풀이 글로 복사')}</div>`;
+  const txt = `【 사주 풀이 】 ${nm}\n사주 ${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')}\n\n한마디로 — "${d.one}"\n일간 ${g}(${sj.me}), ${d.sym}의 기운입니다. ${d.body}\n· 장점: ${d.good}\n· 조심할 점: ${d.weak}.\n· 어울리는 일: ${d.job}\n\n` +
+    `◆ 다섯 기운: ${E.EL.map(e => e + sj.cnt[e]).join(' ')}\n` + sj.much.map(e => '· ' + X.MUCH[e]).join('\n') + (sj.much.length ? '\n' : '') + sj.lack.map(e => '· ' + X.LACK[e]).join('\n') + (sj.lack.length ? '\n' : '') +
+    `\n◆ 힘의 세기: ${sj.label}\n${X.STRENGTH[sj.label]}\n\n◆ 나에게 약이 되는 기운: ${sj.yong} (희신 ${sj.hee}, 기신 ${sj.gi})\n행운의 색 ${lk.color} / 방향 ${lk.dir} / 숫자 ${lk.num} / 계절 ${lk.season}\n어울리는 분야: ${lk.job}\n${lk.life}\n\n◆ 건강: ${weakEl.map(e => X.ORGAN[e]).join(', ')} 쪽을 잘 살피십시오.`;
+  const box = $('#sajuout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
+}
+$('#sajugo').addEventListener('click', runSaju);
+st.mcat = null;
+function drawMcat() { $('#mcat').innerHTML = X.QCAT.map(c => `<button type="button" data-c="${c.k}" aria-pressed="${st.mcat === c.k}">${c.n}</button>`).join(''); }
+drawMcat();
+$('#mcat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.mcat = st.mcat === b.dataset.c ? null : b.dataset.c; drawMcat(); });
+$('#mq').addEventListener('input', () => { const c = X.qcat($('#mq').value); if (c && c !== st.mcat) { st.mcat = c; drawMcat(); } });
 
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) setMode(st.lastIn[b.dataset.g]); else setMode(b.dataset.v); });
 segs('#sex', 'sex'); segs('#len', 'len');

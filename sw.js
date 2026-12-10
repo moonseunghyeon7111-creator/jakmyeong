@@ -1,6 +1,6 @@
 // 소도운명 — 인터넷 없이도 열리게 하는 파일 (앱을 고치면 VERSION 숫자를 올립니다)
-const VERSION = 'sodo-unmyeong-v7';
-const FILES = ['./', './index.html', './engine.js', './en_names.js', './luck.js', './lunar.js', './hanja.json', './manifest.json',
+const VERSION = 'sodo-unmyeong-v8';
+const FILES = ['./', './index.html', './engine.js', './en_names.js', './luck.js', './explain.js', './lunar.js', './hanja.json', './manifest.json',
   './icon-192.png', './icon-512.png', './maskable-512.png', './apple-180.png', './fav-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
