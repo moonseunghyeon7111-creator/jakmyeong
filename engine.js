@@ -232,6 +232,14 @@
 
   const SI = ZHI.split('').map((z, i) => ({ z, k: ZHIK[i] + '시', from: ((i * 2 + 23) % 24), to: (i * 2 + 1) }));
   const branchOfMin = min => Math.floor((((min + 60) % 1440) + 1440) % 1440 / 120);
-  const api = { SI, branchOfMin, ZHIK, EL, ELK, GAN, ZHI, RAD_EL, strokeEl, soundEl, SURI, suri, autoDst, koreaTz, saju, analyze, relation };
+  /* ---------- 한글 획수 (교과서 필순 기준) ---------- */
+  const CHO_S = [1, 2, 1, 2, 4, 3, 3, 4, 8, 2, 4, 1, 2, 4, 3, 2, 3, 4, 3];
+  const JUNG_S = [2, 3, 3, 4, 2, 3, 3, 4, 2, 4, 5, 3, 3, 2, 4, 5, 3, 3, 1, 2, 1];
+  const JONG_S = [0, 1, 2, 3, 1, 3, 4, 2, 3, 4, 6, 7, 5, 6, 7, 6, 3, 4, 6, 2, 4, 1, 2, 3, 2, 3, 4, 3];
+  function hangulStrokes(syl) {
+    const k = syl.charCodeAt(0) - 0xAC00; if (k < 0 || k > 11171) return 0;
+    return CHO_S[Math.floor(k / 588)] + JUNG_S[Math.floor((k % 588) / 28)] + JONG_S[k % 28];
+  }
+  const api = { hangulStrokes, SI, branchOfMin, ZHIK, EL, ELK, GAN, ZHI, RAD_EL, strokeEl, soundEl, SURI, suri, autoDst, koreaTz, saju, analyze, relation };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);
