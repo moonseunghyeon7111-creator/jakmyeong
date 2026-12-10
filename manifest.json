@@ -1,7 +1,7 @@
 {
-  "name": "소도작명",
-  "short_name": "소도작명",
-  "description": "사주·음양오행·원획 81수리로 이름을 짓고 풀이하는 상담용 작명·감명 앱",
+  "name": "소도운명",
+  "short_name": "소도운명",
+  "description": "사주·작명·궁합·1년 신수·당사주·매화역수를 보는 상담용 운명 앱",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
@@ -9,8 +9,23 @@
   "background_color": "#fbfaf7",
   "theme_color": "#8e1f1a",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
