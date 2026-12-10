@@ -187,7 +187,11 @@
     else { yong = ctl(me); hee = gen(me); gi = mom; }               // 인성이 많으면 재성으로 덜어냄
     const lack = EL.filter(e => cnt[e] === 0), much = EL.filter(e => cnt[e] >= 3);
     const label = ratio >= 0.62 ? '신강' : ratio >= 0.5 ? '약간 신강' : ratio >= 0.38 ? '약간 신약' : '신약';
-    return { solar: [y, m, d], corr, byBranch, pillars: p, cnt, me, ratio, strong, label, yong, hee, gi, lack, much, timeKnown: o.timeKnown };
+    let daeun = null;
+    if (o.gender === 'm' || o.gender === 'f') {
+      try { const yun = ecYM.getYun(o.gender === 'm' ? 1 : 0, o.sect || 1); daeun = { fwd: yun.isForward(), list: yun.getDaYun(10).slice(1).map(dd => ({ gz: dd.getGanZhi(), y: dd.getStartYear() })) }; } catch (e) { daeun = null; }
+    }
+    return { daeun, gender: o.gender || '', solar: [y, m, d], corr, byBranch, pillars: p, cnt, me, ratio, strong, label, yong, hee, gi, lack, much, timeKnown: o.timeKnown };
   }
 
   /* ---------- 이름 감명 ---------- */

@@ -153,6 +153,18 @@ details.more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px
 .answer{padding:14px;border-radius:12px;border:2px solid var(--c, var(--acc));background:var(--card);margin:12px 0}
 .answer b{display:block;font-size:15px;color:var(--mute);margin-bottom:4px}
 .answer p{margin:0;font-size:17px;line-height:1.65}
+.life4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dw{display:flex;gap:6px;align-items:flex-end;height:180px;padding:8px 4px 0;border-bottom:2px solid var(--line);overflow-x:auto}
+.dw>div{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mute)}
+.dw .b{width:100%;border-radius:6px 6px 0 0;background:var(--c)}
+.dw .s5,.dw .s4{--c:var(--wood)}.dw .s3{--c:var(--earth)}.dw .s2,.dw .s1{--c:var(--fire)}
+.dw .now .b{outline:3px solid var(--acc);outline-offset:2px}.dw .now{color:var(--acc);font-weight:700}
+.dw .gz{font:700 13px "Noto Serif KR",serif;color:var(--ink);margin-top:2px}
+.dax{display:flex;gap:6px;padding:4px;overflow-x:auto}.dax>div{flex:1 0 34px;text-align:center;font-size:12px;color:var(--mute)}
+.dl{display:grid;gap:8px}.dl>div{padding:10px 12px;border:1px solid var(--line);border-radius:12px;border-left:6px solid var(--c)}
+.dl .s5,.dl .s4{--c:var(--wood)}.dl .s3{--c:var(--earth)}.dl .s2,.dl .s1{--c:var(--fire)}
+.dl .now{background:light-dark(#fff6e8,#2c2618)}
+@media(max-width:520px){.life4{grid-template-columns:1fr}}
 .eq2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dolc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .dolc button{min-width:48px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 20px "Noto Serif KR",serif;cursor:pointer;color:var(--ink)}
@@ -179,6 +191,8 @@ details.more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px
   <div id="tclock" style="margin-top:8px"><input id="bt" type="time" aria-label="태어난 시각"></div>
   <div id="tbranch" hidden style="margin-top:8px"><select id="branch" aria-label="태어난 시"></select></div>
   <p class="mute" id="silabel" style="margin:6px 0 0"></p>
+  <label class="f">성별 (대운 계산에 씁니다)</label>
+  <div class="seg" id="gender"><button type="button" data-v="m" aria-pressed="false">남자</button><button type="button" data-v="f" aria-pressed="false">여자</button><button type="button" data-v="" aria-pressed="true">모름</button></div>
   <div class="savebox">
     <label class="f" for="clabel" style="margin-top:0">손님 이름·메모 (저장용)</label>
     <input id="clabel" placeholder="예: 박영희 님 손녀 / 3월 상담" autocomplete="off">
@@ -531,7 +545,7 @@ function getSaju() {
     const known = st.tmode === 'clock' && !!$('#bt').value;
     const [hh, mm] = known ? $('#bt').value.split(':').map(Number) : [12, 0];
     const branch = st.tmode === 'branch' ? +$('#branch').value : null;
-    sj = E.saju({ cal: 'solar', y: sd[0], m: sd[1], d: sd[2], timeKnown: known, hh, mm, branch, lon: LON, tz, dst: false, sect: +$('#sect').value }, window);
+    sj = E.saju({ cal: 'solar', y: sd[0], m: sd[1], d: sd[2], timeKnown: known, hh, mm, branch, lon: LON, tz, dst: false, sect: +$('#sect').value, gender: st.gender }, window);
   }
   return sj;
 }
@@ -879,13 +893,13 @@ $('#enggo').addEventListener('click', () => { $('#err').textContent = ''; if (st
 const CKEY = 'sodo-clients';
 function getClients() { try { return JSON.parse(localStorage.getItem(CKEY)) || []; } catch (e) { return []; } }
 function putClients(l) { try { localStorage.setItem(CKEY, JSON.stringify(l)); return true; } catch (e) { return false; } }
-function clientSnap() { return { sur: $('#sur').value.trim(), cal: st.cal, by: $('#by').value, bm: $('#bm').value, bd: $('#bd').value, leap: $('#leap').checked, tmode: st.tmode, bt: $('#bt').value, branch: $('#branch').value, sect: $('#sect').value }; }
+function clientSnap() { return { sur: $('#sur').value.trim(), cal: st.cal, by: $('#by').value, bm: $('#bm').value, bd: $('#bd').value, leap: $('#leap').checked, tmode: st.tmode, bt: $('#bt').value, branch: $('#branch').value, sect: $('#sect').value, gender: st.gender }; }
 function recSaju(r) {
   let y = +r.by, m = +r.bm, d = +r.bd; if (!y || !m || !d) return null;
   try {
     if (r.cal === 'lunar') { const so = Lunar.fromYmd(y, r.leap ? -m : m, d).getSolar(); y = so.getYear(); m = so.getMonth(); d = so.getDay(); }
     const known = r.tmode === 'clock' && !!r.bt, [hh, mm] = known ? r.bt.split(':').map(Number) : [12, 0];
-    return E.saju({ cal: 'solar', y, m, d, timeKnown: known, hh, mm, branch: r.tmode === 'branch' ? +r.branch : null, lon: LON, tz: E.koreaTz(y, m, d), dst: false, sect: +r.sect || 1 }, window);
+    return E.saju({ cal: 'solar', y, m, d, timeKnown: known, hh, mm, branch: r.tmode === 'branch' ? +r.branch : null, lon: LON, tz: E.koreaTz(y, m, d), dst: false, sect: +r.sect || 1, gender: r.gender || '' }, window);
   } catch (e) { return null; }
 }
 function saveClient(asNew) {
@@ -907,7 +921,7 @@ $('#clabel').addEventListener('input', () => { $('#savemsg').textContent = ''; }
 function loadClient(r, mode) {
   $('#sur').value = r.sur || ''; $('#by').value = r.by; $('#bm').value = r.bm; $('#bd').value = r.bd; $('#leap').checked = !!r.leap;
   $('#bt').value = r.bt || ''; if (r.branch != null) $('#branch').value = r.branch; if (r.sect) $('#sect').value = r.sect;
-  [['#cal', 'cal', r.cal || 'solar'], ['#tmode', 'tmode', r.tmode || 'clock']].forEach(([id, k, v]) => { st[k] = v; $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); });
+  [['#cal', 'cal', r.cal || 'solar'], ['#tmode', 'tmode', r.tmode || 'clock'], ['#gender', 'gender', r.gender || '']].forEach(([id, k, v]) => { st[k] = v; $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); });
   $('#leapw').hidden = st.cal !== 'lunar'; $('#tclock').hidden = st.tmode !== 'clock'; $('#tbranch').hidden = st.tmode !== 'branch';
   $('#clabel').value = r.label; st.curId = r.id; $('#savenew').hidden = false; $('#savebtn').textContent = '저장 (고친 내용 덮어쓰기)'; $('#savemsg').textContent = `'${r.label}' 불러왔습니다.`;
   ['#out', '#jakout', '#englist', '#engout', '#gungout', '#sajuout', '#sinsuout', '#dangout'].forEach(x => $(x).innerHTML = '');
@@ -920,7 +934,7 @@ function renderSaved() {
   $('#svcount').textContent = all.length ? `저장한 손님 ${all.length}명${q ? ` · 찾은 결과 ${list.length}명` : ''}` : '아직 저장한 손님이 없습니다. 손님 정보 칸에서 "사주 저장"을 눌러 보세요.';
   $('#svl').innerHTML = list.map(r => { const sj = recSaju(r);
     return `<div class="svi" data-id="${esc(r.id)}"><div class="svi-h"><b>${esc(r.label)}</b><span class="mute">${esc(r.at || '')} 저장</span></div>
-      <div>${r.sur ? esc(r.sur) + '씨 · ' : ''}${r.cal === 'lunar' ? '음력' + (r.leap ? '(윤달)' : '') : '양력'} ${esc(r.by)}.${esc(r.bm)}.${esc(r.bd)} · ${esc(TMLBL(r))}</div>
+      <div>${r.sur ? esc(r.sur) + '씨 · ' : ''}${r.gender === 'm' ? '남 · ' : r.gender === 'f' ? '여 · ' : ''}${r.cal === 'lunar' ? '음력' + (r.leap ? '(윤달)' : '') : '양력'} ${esc(r.by)}.${esc(r.bm)}.${esc(r.bd)} · ${esc(TMLBL(r))}</div>
       ${sj ? `<div class="svi-gz">${sj.pillars.map(p => p.gz).filter(Boolean).map(g => `<span>${g}</span>`).join(' ')}</div><div class="mute" style="font-size:14px">${sj.label} · 용신 ${sj.yong} · 희신 ${sj.hee} · 기신 ${sj.gi}</div>` : ''}
       <div class="acts"><button class="ghost" type="button" data-go="gam">감명</button><button class="ghost" type="button" data-go="jak">작명</button><button class="ghost" type="button" data-go="eng">영어</button><button class="ghost" type="button" data-go="saju">사주</button><button class="ghost" type="button" data-go="gung">궁합</button><button class="ghost" type="button" data-go="sinsu">신수</button><button class="ghost" type="button" data-go="dang">당사주</button><button class="ghost del" type="button" data-del="1">삭제</button></div></div>`; }).join('');
 }
@@ -941,7 +955,7 @@ $('#svexp').addEventListener('click', () => {
 $('#svimpb').addEventListener('click', () => {
   let add; try { add = JSON.parse($('#svimp').value.trim()); if (!Array.isArray(add)) throw 0; } catch (e) { $('#svimpm').textContent = '목록 글이 올바르지 않습니다.'; return; }
   const list = getClients(), ids = new Set(list.map(x => x.id)); let n = 0;
-  add.forEach(x => { if (x && x.id && x.label && x.by && !ids.has(x.id)) { list.push({ id: String(x.id), label: String(x.label), sur: String(x.sur || ''), cal: x.cal === 'lunar' ? 'lunar' : 'solar', by: String(x.by), bm: String(x.bm), bd: String(x.bd), leap: !!x.leap, tmode: ['clock', 'branch', 'none'].includes(x.tmode) ? x.tmode : 'none', bt: String(x.bt || ''), branch: String(x.branch || '0'), sect: String(x.sect || '1'), at: String(x.at || '') }); n++; } });
+  add.forEach(x => { if (x && x.id && x.label && x.by && !ids.has(x.id)) { list.push({ id: String(x.id), label: String(x.label), sur: String(x.sur || ''), cal: x.cal === 'lunar' ? 'lunar' : 'solar', by: String(x.by), bm: String(x.bm), bd: String(x.bd), leap: !!x.leap, tmode: ['clock', 'branch', 'none'].includes(x.tmode) ? x.tmode : 'none', bt: String(x.bt || ''), branch: String(x.branch || '0'), sect: String(x.sect || '1'), gender: x.gender === 'm' || x.gender === 'f' ? x.gender : '', at: String(x.at || '') }); n++; } });
   putClients(list); $('#svimpm').textContent = `${n}명을 추가했습니다.`; renderSaved();
 });
 
@@ -1199,6 +1213,18 @@ function runSaju() {
   const g = sj.pillars[2].gz[0], d = X.DAY[g], nm = $('#clabel').value.trim() || '손님', P = [...sj.pillars].reverse();
   const weakEl = sj.lack.length ? sj.lack : [E.EL.reduce((a, e) => sj.cnt[e] < sj.cnt[a] ? e : a, E.EL[0])];
   const lk = X.LUCKY[sj.yong];
+  const LN = [['초년운', '0~20세'], ['청년운', '20~40세'], ['중년운', '40~60세'], ['말년운', '60세 이후']];
+  const life = sj.pillars.map((p, i) => {
+    if (!p.gz) return null;
+    const tg = i === 2 ? Luck.tenGod(g, Luck.ZHI_MAIN['子丑寅卯辰巳午未申酉戌亥'.indexOf(p.gz[1])]) : Luck.tenGod(g, p.gz[0]);
+    const f = (i === 2 ? 0 : Luck.favor(p.ge, sj)) + Luck.favor(p.ze, sj);
+    const sc = Math.max(8, Math.min(96, Math.round(55 + f * 1.1))), st5 = Luck.stars(sc);
+    return { name: LN[i][0], age: LN[i][1], gz: p.gz, tg, st: st5, g: st5 >= 4 ? 2 : st5 >= 3 ? 1 : 0, text: X.PT[tg][i], tail: f > 4 ? '이 시기의 기운이 손님에게 도움이 되어 순탄하게 풀립니다.' : f < -4 ? '다만 이 시기의 기운이 부담이 되어, 애쓰는 만큼 고생도 따릅니다.' : '좋고 나쁨이 섞여 노력에 따라 달라지는 시기입니다.' };
+  });
+  const by = sj.solar[0], cy = new Date().getFullYear();
+  const dae = sj.daeun ? sj.daeun.list.map(d => { const s0 = Luck.scoreGZ(d.gz, sj), tg = Luck.tenGod(g, d.gz[0]); return { gz: d.gz, y: d.y, age: d.y - by, s: s0, st: Luck.stars(s0), tg, good: Luck.favor(Luck.ganEl(d.gz[0]), sj) >= 0, now: cy >= d.y && cy < d.y + 10 }; }) : null;
+  const nowD = dae && dae.find(d => d.now), bestD = dae ? [...dae].filter(d => d.age < 80).sort((a, b) => b.s - a.s || a.age - b.age).slice(0, 2) : [], worstD = dae ? [...dae].filter(d => d.age < 80).sort((a, b) => a.s - b.s || a.age - b.age).slice(0, 2) : [];
+  const one10 = tg => X.SIN[tg].one.replace(/해$/, '시기');
   const html = `<div class="card rp"><h2>사주 풀이</h2>
     <p class="mute" style="margin:-4px 0 10px">${esc(nm)} · 양력 ${sj.solar.join('.')}${sj.timeKnown ? '' : ' · 시간 모름'}</p>
     <div class="pillars">${P.map(p => p.gz ? `<div class="pl"><div class="k">${p.k}</div><div class="h e-${p.ge}">${p.gz[0]}</div><div class="s">${p.gk} · ${p.ge}</div><div class="h e-${p.ze}">${p.gz[1]}</div><div class="s">${p.zk} · ${p.ze}</div></div>` : `<div class="pl"><div class="k">${p.k}</div><div class="h" style="color:var(--line)">？</div><div class="s">시간 모름</div></div>`).join('')}</div>
@@ -1216,15 +1242,30 @@ function runSaju() {
     <h3 class="rp-h">나에게 약이 되는 기운 — ${sj.yong}(${E.ELK[sj.yong]})${TI('용신')}</h3>
     <p>${esc(nim(nm))}에게는 <b style="display:inline">${sj.yong}</b> 기운이 가장 도움이 되고, 그다음은 ${sj.hee}${TI('희신')} 기운입니다. 반대로 ${sj.gi}${TI('기신')} 기운이 강한 해와 달에는 조심하는 것이 좋습니다. 생활에서 ${sj.yong} 기운을 가까이하는 방법은 이렇습니다.</p>
     <dl class="lk"><dt>행운의 색</dt><dd>${lk.color}</dd><dt>좋은 방향</dt><dd>${lk.dir}</dd><dt>행운의 숫자</dt><dd>${lk.num}</dd><dt>좋은 계절</dt><dd>${lk.season}</dd><dt>어울리는 분야</dt><dd>${lk.job}</dd><dt>생활 습관</dt><dd>${lk.life}</dd></dl>
+    <h3 class="rp-h">초년 · 청년 · 중년 · 말년</h3>
+    <p class="mute" style="margin:-4px 0 10px">사주의 네 기둥(년·월·일·시)이 각각 한 시기를 맡습니다. 그 기둥의 기운이 손님에게 도움이 되는지로 별점을 매겼습니다.</p>
+    <div class="dang">${life.map(x => x ? `<div class="ds g${x.g}"><div class="mute">${x.name} · ${x.age}</div><div class="seal" style="font-size:30px">${x.gz}</div><b>${x.tg}</b> <span class="stars" style="font-size:15px">${'★'.repeat(x.st)}${'☆'.repeat(5 - x.st)}</span><p><b style="font-size:16px">${x.text}</b></p><p class="mute">${x.tail}</p></div>` : `<div class="ds g1"><div class="mute">말년운 · 60세 이후</div><div class="seal" style="font-size:30px">？</div><b>시간 모름</b><p>태어난 시간을 모르면 말년(시주)은 볼 수 없습니다. 아래 대운의 60세 이후 흐름을 참고하십시오.</p></div>`).join('')}</div>
+    ${dae ? `<h3 class="rp-h">10년마다 바뀌는 큰 운 (대운)${TI('대운')}</h3>
+    <p class="mute" style="margin:-4px 0 8px">막대가 높을수록 좋은 시기입니다. 빨간 테두리가 지금 지나고 있는 대운입니다.</p>
+    <div class="dw">${dae.map(d => `<div class="s${d.st}${d.now ? ' now' : ''}"><span>${d.st}</span><div class="b" style="height:${Math.max(12, d.s)}%"></div><div class="gz">${d.gz}</div></div>`).join('')}</div>
+    <div class="dax">${dae.map(d => `<div${d.now ? ' style="color:var(--acc);font-weight:700"' : ''}>${d.age}세</div>`).join('')}</div>
+    ${nowD ? `<p class="lead"><b style="display:block;margin-bottom:4px">지금 대운 — ${nowD.age}~${nowD.age + 9}세 ${nowD.gz} (${nowD.y}~${nowD.y + 9}년)</b>"${one10(nowD.tg)}" ${nowD.good ? Luck.TEN[nowD.tg].g : Luck.TEN[nowD.tg].b}</p>` : ''}
+    <p>가장 좋은 시기: <b>${bestD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')}</b> · 조심할 시기: <b>${worstD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')}</b></p>
+    <details class="more"><summary>대운 10년씩 자세히 보기</summary><div class="dl">${dae.map(d => `<div class="s${d.st}${d.now ? ' now' : ''}"><b>${d.age}~${d.age + 9}세 · ${d.gz} · ${d.tg}</b> <span class="stars" style="font-size:14px">${'★'.repeat(d.st)}${'☆'.repeat(5 - d.st)}</span><p style="margin:4px 0 0">"${one10(d.tg)}" ${d.good ? Luck.TEN[d.tg].g : Luck.TEN[d.tg].b}</p></div>`).join('')}</div></details>`
+    : `<div class="warn" style="background:var(--card);border-color:var(--line)"><b>대운을 보려면 성별을 골라 주십시오.</b><br>맨 위 손님 정보의 "성별"에서 남자·여자를 고르고 다시 [사주 풀이 보기]를 누르면 10년마다 바뀌는 운의 그래프가 나옵니다.</div>`}
     <h3 class="rp-h">건강</h3>
     <p>${weakEl.map(e => X.ORGAN[e]).join(', ')} 쪽이 상대적으로 약하기 쉽습니다. 평소에 이곳을 잘 살피고 정기 검진을 받으십시오.</p>
     ${copyHTML('사주 풀이 글로 복사')}</div>`;
   const txt = `【 사주 풀이 】 ${nm}\n사주 ${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')}\n\n한마디로 — "${d.one}"\n일간 ${g}(${sj.me}), ${d.sym}의 기운입니다. ${d.body}\n· 장점: ${d.good}\n· 조심할 점: ${d.weak}.\n· 어울리는 일: ${d.job}\n\n` +
     `◆ 다섯 기운: ${E.EL.map(e => e + sj.cnt[e]).join(' ')}\n` + sj.much.map(e => '· ' + X.MUCH[e]).join('\n') + (sj.much.length ? '\n' : '') + sj.lack.map(e => '· ' + X.LACK[e]).join('\n') + (sj.lack.length ? '\n' : '') +
+    `\n◆ 초년·청년·중년·말년\n` + life.map(x => x ? `· ${x.name}(${x.age}) ${x.gz} ${x.tg} ${'★'.repeat(x.st)}${'☆'.repeat(5 - x.st)} — ${x.text} ${x.tail}` : '· 말년운: 태어난 시간을 몰라 볼 수 없습니다.').join('\n') + '\n' +
+    (dae ? `\n◆ 대운 (10년 운)\n` + dae.map(d => `${d.now ? '▶ ' : '· '}${d.age}~${d.age + 9}세 ${d.gz} ${'★'.repeat(d.st)}${'☆'.repeat(5 - d.st)} "${one10(d.tg)}"`).join('\n') + `\n가장 좋은 시기: ${bestD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')} / 조심할 시기: ${worstD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')}\n` : '') +
     `\n◆ 힘의 세기: ${sj.label}\n${X.STRENGTH[sj.label]}\n\n◆ 나에게 약이 되는 기운: ${sj.yong} (희신 ${sj.hee}, 기신 ${sj.gi})\n행운의 색 ${lk.color} / 방향 ${lk.dir} / 숫자 ${lk.num} / 계절 ${lk.season}\n어울리는 분야: ${lk.job}\n${lk.life}\n\n◆ 건강: ${weakEl.map(e => X.ORGAN[e]).join(', ')} 쪽을 잘 살피십시오.`;
   const box = $('#sajuout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
 }
 $('#sajugo').addEventListener('click', runSaju);
+st.gender = '';
+segs('#gender', 'gender');
 st.mcat = null;
 function drawMcat() { $('#mcat').innerHTML = X.QCAT.map(c => `<button type="button" data-c="${c.k}" aria-pressed="${st.mcat === c.k}">${c.n}</button>`).join(''); }
 drawMcat();

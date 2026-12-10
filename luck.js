@@ -209,5 +209,5 @@
       byun: { up: bUp, lo: bLo, L: L2, hex: hexOf(bUp, bLo), rel: bG } };
   }
 
-  root.Luck = { tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
+  root.Luck = { favor, scoreGZ, ZHI_MAIN, ganEl, tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
 })(typeof window !== "undefined" ? window : globalThis);
