@@ -1221,7 +1221,7 @@ function runSaju() {
   const sig0 = Luck.natalSignals(sj);
   const LN = [['초년운', '0~20세'], ['청년운', '20~40세'], ['중년운', '40~60세'], ['말년운', '60세 이후']];
   const by = sj.solar[0], cy = new Date().getFullYear();
-  const dae = sj.daeun ? sj.daeun.list.map(d => { const ev = Luck.daeunEval(sj, d.gz), tg = Luck.tenGod(g, d.gz[0]); return { gz: d.gz, y: d.y, age: d.y - by, s: ev.s, sig: ev.sig, st: Luck.stars(ev.s), tg, good: ev.s >= 55, now: cy >= d.y && cy < d.y + 10 }; }) : null;
+  const dae = sj.daeun ? sj.daeun.list.map(d => { const ev = Luck.daeunEval(sj, d.gz, d.y - by), tg = Luck.tenGod(g, d.gz[0]); return { gz: d.gz, y: d.y, age: d.y - by, s: ev.s, sig: ev.sig, st: Luck.stars(ev.s), tg, good: ev.s >= 55, now: cy >= d.y && cy < d.y + 10 }; }) : null;
   const nowD = dae && dae.find(d => d.now), bestD = dae ? [...dae].filter(d => d.age < 80).sort((a, b) => b.s - a.s || a.age - b.age).slice(0, 2) : [], worstD = dae ? [...dae].filter(d => d.age < 80).sort((a, b) => a.s - b.s || a.age - b.age).slice(0, 2) : [];
   const RANGE = [[0, 20], [20, 40], [40, 60], [60, 90]];
   const life = sj.pillars.map((p, i) => {
