@@ -222,9 +222,9 @@ details.more[open]>summary{border-bottom:0}
 </section>
 <div class="tabs" id="tabs" role="navigation" aria-label="기능 선택">
   <h2 class="steph"><span class="stepn">2</span> 무엇을 볼까요?</h2>
-  <div class="grp"><button type="button" class="gb gname" data-g="name" aria-pressed="false"><span class="gi" aria-hidden="true">名</span><span><b>이름</b><small>작명 · 감명 · 영어이름</small></span></button><button type="button" class="gb gluck" data-g="luck" aria-pressed="false"><span class="gi" aria-hidden="true">運</span><span><b>운세</b><small>사주 · 궁합 · 신수 · 당사주 · 매화</small></span></button></div>
+  <div class="grp"><button type="button" class="gb gname" data-g="name" aria-pressed="false"><span class="gi" aria-hidden="true">名</span><span><b>이름</b><small>작명 · 감명 · 영어이름</small></span></button><button type="button" class="gb gluck" data-g="luck" aria-pressed="false"><span class="gi" aria-hidden="true">運</span><span><b>운세</b><small>사주 · 궁합 · 1년신수 · 당사주 · 매화</small></span></button></div>
   <div class="sub sname" id="sub-name" hidden><button type="button" data-v="jak" aria-pressed="false">작명</button><button type="button" data-v="gam" aria-pressed="false">감명</button><button type="button" data-v="eng" aria-pressed="false">영어이름</button></div>
-  <div class="sub sluck" id="sub-luck" hidden><button type="button" data-v="saju" aria-pressed="false">사주</button><button type="button" data-v="gung" aria-pressed="false">궁합</button><button type="button" data-v="sinsu" aria-pressed="false">신수</button><button type="button" data-v="dang" aria-pressed="false">당사주</button><button type="button" data-v="mae" aria-pressed="false">매화역수</button></div>
+  <div class="sub sluck" id="sub-luck" hidden><button type="button" data-v="saju" aria-pressed="false">사주</button><button type="button" data-v="gung" aria-pressed="false">궁합</button><button type="button" data-v="sinsu" aria-pressed="false">1년신수</button><button type="button" data-v="dang" aria-pressed="false">당사주</button><button type="button" data-v="mae" aria-pressed="false">매화역수</button></div>
 </div>
 <section class="card" id="incard" aria-labelledby="h-in">
   <h2 id="h-in">이름 입력</h2>
@@ -969,7 +969,7 @@ function renderSaved() {
     return `<div class="svi" data-id="${esc(r.id)}"><div class="svi-h"><b>${esc(r.label)}</b><span class="mute">${esc(r.at || '')} 저장</span></div>
       <div>${r.sur ? esc(r.sur) + '씨 · ' : ''}${r.gender === 'm' ? '남 · ' : r.gender === 'f' ? '여 · ' : ''}${r.cal === 'lunar' ? '음력' + (r.leap ? '(윤달)' : '') : '양력'} ${esc(r.by)}.${esc(r.bm)}.${esc(r.bd)} · ${esc(TMLBL(r))}</div>
       ${sj ? `<div class="svi-gz">${sj.pillars.map(p => p.gz).filter(Boolean).map(g => `<span>${g}</span>`).join(' ')}</div><div class="mute" style="font-size:14px">${sj.label} · 용신 ${sj.yong} · 희신 ${sj.hee} · 기신 ${sj.gi}</div>` : ''}
-      <div class="acts"><button class="ghost" type="button" data-go="gam">감명</button><button class="ghost" type="button" data-go="jak">작명</button><button class="ghost" type="button" data-go="eng">영어</button><button class="ghost" type="button" data-go="saju">사주</button><button class="ghost" type="button" data-go="gung">궁합</button><button class="ghost" type="button" data-go="sinsu">신수</button><button class="ghost" type="button" data-go="dang">당사주</button><button class="ghost del" type="button" data-del="1">삭제</button></div></div>`; }).join('');
+      <div class="acts"><button class="ghost" type="button" data-go="gam">감명</button><button class="ghost" type="button" data-go="jak">작명</button><button class="ghost" type="button" data-go="eng">영어이름</button><button class="ghost" type="button" data-go="saju">사주</button><button class="ghost" type="button" data-go="gung">궁합</button><button class="ghost" type="button" data-go="sinsu">1년신수</button><button class="ghost" type="button" data-go="dang">당사주</button><button class="ghost del" type="button" data-del="1">삭제</button></div></div>`; }).join('');
 }
 $('#svq').addEventListener('input', renderSaved);
 $('#svl').addEventListener('click', e => {
