@@ -104,7 +104,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .gluck{--c:light-dark(#9a3412,#f08a5d);--cs:light-dark(#fbeee6,#3a261d)}
 .gb[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
 .gb[aria-pressed=true] small{color:rgb(255 255 255 / .85)}.gb[aria-pressed=true] .gi{background:rgb(255 255 255 / .2);color:#fff}
-.tabs .sub{display:flex;flex-wrap:wrap;gap:8px}
+.tabs .sub{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
 .tabs .sub button{flex:1 1 auto;min-height:48px;padding:0 14px;border-radius:99px;border:2px solid var(--c);background:var(--card);font:900 16px "Noto Serif KR",serif;color:var(--c);cursor:pointer}
 .tabs .sub button[aria-pressed=true]{background:var(--c);color:#fff}
 .sname{--c:light-dark(#1f5f8b,#5aa6dc)}.sluck{--c:light-dark(#9a3412,#f08a5d)}
@@ -223,8 +223,6 @@ details.more[open]>summary{border-bottom:0}
 <div class="tabs" id="tabs" role="navigation" aria-label="기능 선택">
   <h2 class="steph"><span class="stepn">2</span> 무엇을 볼까요?</h2>
   <div class="grp"><button type="button" class="gb gname" data-g="name" aria-pressed="false"><span class="gi" aria-hidden="true">名</span><span><b>이름</b><small>작명 · 감명 · 영어이름</small></span></button><button type="button" class="gb gluck" data-g="luck" aria-pressed="false"><span class="gi" aria-hidden="true">運</span><span><b>운세</b><small>사주 · 궁합 · 신수 · 당사주 · 매화</small></span></button></div>
-  <h2 class="steph" hidden><span class="stepn">3</span> 세부 메뉴</h2>
-  <p class="subhint" id="subhint" hidden>아래에서 원하는 메뉴를 눌러 주십시오.</p>
   <div class="sub sname" id="sub-name" hidden><button type="button" data-v="jak" aria-pressed="false">작명</button><button type="button" data-v="gam" aria-pressed="false">감명</button><button type="button" data-v="eng" aria-pressed="false">영어이름</button></div>
   <div class="sub sluck" id="sub-luck" hidden><button type="button" data-v="saju" aria-pressed="false">사주</button><button type="button" data-v="gung" aria-pressed="false">궁합</button><button type="button" data-v="sinsu" aria-pressed="false">신수</button><button type="button" data-v="dang" aria-pressed="false">당사주</button><button type="button" data-v="mae" aria-pressed="false">매화역수</button></div>
 </div>
@@ -817,14 +815,14 @@ $('#jakgo').addEventListener('click', runJak);
 const GROUP = { gam: 'name', jak: 'name', eng: 'name', saju: 'luck', gung: 'luck', sinsu: 'luck', dang: 'luck', mae: 'luck' };
 st.lastIn = { name: 'gam', luck: 'saju' };
 function setMode(m) {
-  st.mode = m; $('#subhint').hidden = true;
+  st.mode = m;
   const grp = GROUP[m]; if (grp) st.lastIn[grp] = m;
   $('#tabs').querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
   $('#svbtn').setAttribute('aria-pressed', m === 'save');
   $('#sajucard').hidden = m === 'save';
   $('#h-in').textContent = { gam: '감명할 이름', jak: '작명 조건', eng: '영어 이름' }[m] || ''; $('#h-in').hidden = !$('#h-in').textContent;
   $('#tabs').querySelectorAll('button[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === grp));
-  $('#sub-name').hidden = grp !== 'name'; $('#sub-luck').hidden = grp !== 'luck'; const sh = $('#tabs').querySelectorAll('.steph'); sh[0].hidden = !grp; sh[1].hidden = !grp;
+  $('#sub-name').hidden = grp !== 'name'; $('#sub-luck').hidden = grp !== 'luck'; $('#tabs').querySelector('.steph').hidden = !grp;
   const gu = m === 'gung', luckIn = ['saju', 'gung', 'sinsu', 'dang'].includes(m), mae = m === 'mae';
   $('#gungopt').hidden = !gu; $('#gunggo').hidden = !gu; $('#gungout').hidden = !gu || !$('#gungout').innerHTML;
   [['saju', '#sajuopt', '#sajugo', '#sajuout'], ['sinsu', '#sinsuopt', '#sinsugo', '#sinsuout'], ['dang', '#dangopt', '#danggo', '#dangout']].forEach(([k, o, b, out]) => { $(o).hidden = m !== k; $(b).hidden = m !== k; $(out).hidden = m !== k || !$(out).innerHTML; });
@@ -1329,7 +1327,7 @@ function showGroup(g) {
   $('#tabs').querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', 'false'));
   $('#svbtn').setAttribute('aria-pressed', 'false');
   $('#sajucard').hidden = false; $('#sub-name').hidden = g !== 'name'; $('#sub-luck').hidden = g !== 'luck';
-  const sh = $('#tabs').querySelectorAll('.steph'); sh[0].hidden = false; sh[1].hidden = !g; $('#subhint').hidden = !g;
+  $('#tabs').querySelector('.steph').hidden = false;
   ['#incard', '#savelist', '#maecard', '#out', '#jakout', '#gungout', '#sajuout', '#sinsuout', '#dangout', '#maeout', '#englist', '#engout'].forEach(id => { $(id).hidden = true; });
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) showGroup(b.dataset.g); else { setMode(b.dataset.v); const t = $('#incard').hidden ? $('#maecard') : $('#incard'); if (!t.hidden) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
