@@ -80,20 +80,34 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 </style>
 <main class="wrap">
 <style>
-.tabs{margin:6px 0 0;position:sticky;top:0;z-index:20;background:var(--bg);padding-top:6px}
-.tabs .grp{display:flex;gap:8px;align-items:center}
-.tabs .grp button{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font:900 17px "Noto Serif KR",serif;color:var(--mute);cursor:pointer}
-.tabs .grp button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tabs .grp .svb{margin-left:auto;font:700 15px "Noto Sans KR",sans-serif;padding:0 14px}
-.tabs .grp .svb[aria-pressed=true]{background:light-dark(#2b6a4d,#3f8f69);border-color:transparent;color:#fff}
-.tabs .sub{display:flex;border-bottom:2px solid var(--line);margin-top:6px}
-.tabs .sub button{flex:1;min-height:48px;border:0;background:none;font:900 16px "Noto Serif KR",serif;color:var(--mute);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
-.tabs .sub button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+.toolbar{display:flex;justify-content:flex-end;margin-top:4px}
+.svb{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid light-dark(#2b6a4d,#3f8f69);background:light-dark(#eef6f1,#1f2a24);color:light-dark(#2b6a4d,#8fd0ae);font-weight:700;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.svb[aria-pressed=true]{background:light-dark(#2b6a4d,#3f8f69);color:#fff}
+.stepn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font:700 15px "Noto Sans KR",sans-serif;margin-right:6px;vertical-align:2px}
+.steph{font-size:18px;margin:18px 0 8px}
+.cin{border:2px solid var(--acc);box-shadow:0 2px 10px rgb(0 0 0 / .06)}
+.cin input,.cin select{border:2px solid light-dark(#b9b2a3,#4a4f5a);background:var(--card)}
+.cin input:focus,.cin select:focus{border-color:var(--acc);outline:none}
+.cin .seg{border:2px solid light-dark(#b9b2a3,#4a4f5a)}
+.cin .f{font-weight:700}
+.tabs{margin:6px 0 0}
+.tabs .grp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gb{display:flex;align-items:center;gap:10px;text-align:left;min-height:76px;padding:10px 12px;border-radius:16px;border:2px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
+.gb .gi{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--cs);color:var(--c);font:900 26px "Noto Serif KR",serif}
+.gb b{display:block;font:900 20px "Noto Serif KR",serif}.gb small{display:block;font-size:12px;color:var(--mute);line-height:1.35}
+.gname{--c:light-dark(#1f5f8b,#5aa6dc);--cs:light-dark(#e6f0f8,#1d2a36)}
+.gluck{--c:light-dark(#9a3412,#f08a5d);--cs:light-dark(#fbeee6,#3a261d)}
+.gb[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
+.gb[aria-pressed=true] small{color:rgb(255 255 255 / .85)}.gb[aria-pressed=true] .gi{background:rgb(255 255 255 / .2);color:#fff}
+.tabs .sub{display:flex;flex-wrap:wrap;gap:8px}
+.tabs .sub button{flex:1 1 auto;min-height:48px;padding:0 14px;border-radius:99px;border:2px solid var(--c);background:var(--card);font:900 16px "Noto Serif KR",serif;color:var(--c);cursor:pointer}
+.tabs .sub button[aria-pressed=true]{background:var(--c);color:#fff}
+.sname{--c:light-dark(#1f5f8b,#5aa6dc)}.sluck{--c:light-dark(#9a3412,#f08a5d)}
 .pills{display:flex;flex-wrap:wrap;gap:10px}
 .pills button{min-height:48px;padding:0 20px;border-radius:99px;border:1.5px solid light-dark(#e2dccd,#3a3e48);background:light-dark(#faf8f3,#1d2027);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}
 .pills button[aria-pressed=true]{background:light-dark(#2b6a4d,#3f8f69);border-color:transparent;color:#fff}
 .vtag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:light-dark(#e3efe8,#24382e);color:light-dark(#2b6a4d,#8fd0ae)}
-.backbar{position:sticky;top:112px;z-index:15;margin:10px 0}
+.backbar{position:sticky;top:8px;z-index:15;margin:10px 0}
 .backbar button{width:100%;min-height:50px;border-radius:12px;border:0;background:light-dark(#2b6a4d,#3f8f69);color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
 .savebox{margin-top:14px;padding:12px;border-radius:12px;background:light-dark(#f3f7f4,#1f2a24);border:1px solid light-dark(#d6e6dc,#2f4538)}
 .btn.sv{background:light-dark(#2b6a4d,#3f8f69)}
@@ -175,17 +189,13 @@ details.more[open]>summary{border-bottom:0}
 .dolc button{min-width:48px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 20px "Noto Serif KR",serif;cursor:pointer;color:var(--ink)}
 .dolc button[aria-pressed=true]{border:2px solid var(--acc)}
 </style>
-<div class="tabs" id="tabs" role="navigation" aria-label="기능 선택">
-  <div class="grp"><button type="button" data-g="name" aria-pressed="true">이름</button><button type="button" data-g="luck" aria-pressed="false">운세</button><button type="button" class="svb" data-v="save" aria-pressed="false">저장 목록</button></div>
-  <div class="sub" id="sub-name"><button type="button" data-v="gam" aria-pressed="true">감명</button><button type="button" data-v="jak" aria-pressed="false">작명</button><button type="button" data-v="eng" aria-pressed="false">영어</button></div>
-  <div class="sub" id="sub-luck" hidden><button type="button" data-v="saju" aria-pressed="false">사주</button><button type="button" data-v="gung" aria-pressed="false">궁합</button><button type="button" data-v="sinsu" aria-pressed="false">신수</button><button type="button" data-v="dang" aria-pressed="false">당사주</button><button type="button" data-v="mae" aria-pressed="false">매화역수</button></div>
-</div>
-<section class="card" id="incard" aria-labelledby="h-in">
-  <h2 id="h-in">손님 정보</h2>
+<div class="toolbar"><button type="button" class="svb" id="svbtn" data-v="save" aria-pressed="false"><span aria-hidden="true">📂</span> 저장 목록</button></div>
+<section class="card cin" id="sajucard" aria-labelledby="h-sj">
+  <h2 id="h-sj"><span class="stepn">1</span> 손님 사주 정보</h2>
   <label class="f" style="margin-top:0">생년월일 (사주)</label>
   <div class="seg" id="cal"><button type="button" data-v="solar" aria-pressed="true">양력</button><button type="button" data-v="lunar" aria-pressed="false">음력</button></div>
   <div class="grid3" style="margin-top:8px">
-    <input id="by" inputmode="numeric" placeholder="년 (예: 1985)" aria-label="출생 년도">
+    <input id="by" inputmode="numeric" placeholder="년 (1985)" aria-label="출생 년도">
     <input id="bm" inputmode="numeric" placeholder="월" aria-label="출생 월">
     <input id="bd" inputmode="numeric" placeholder="일" aria-label="출생 일">
   </div>
@@ -196,14 +206,24 @@ details.more[open]>summary{border-bottom:0}
   <div id="tclock" style="margin-top:8px"><input id="bt" type="time" aria-label="태어난 시각"></div>
   <div id="tbranch" hidden style="margin-top:8px"><select id="branch" aria-label="태어난 시"></select></div>
   <p class="mute" id="silabel" style="margin:6px 0 0"></p>
-  <label class="f">성별 (대운 계산에 씁니다)</label>
-  <div class="seg" id="gender"><button type="button" data-v="m" aria-pressed="false">남자</button><button type="button" data-v="f" aria-pressed="false">여자</button><button type="button" data-v="" aria-pressed="true">모름</button></div>
+  <label class="f">성별</label>
+  <div class="seg" id="gender"><button type="button" data-v="m" aria-pressed="false">남자</button><button type="button" data-v="f" aria-pressed="false">여자</button></div>
   <div class="savebox">
     <label class="f" for="clabel" style="margin-top:0">손님 이름·메모 (저장용)</label>
     <input id="clabel" placeholder="예: 박영희 님 손녀 / 3월 상담" autocomplete="off">
     <div class="row" style="margin-top:8px"><button class="btn sv" id="savebtn" type="button">사주 저장</button><button class="ghost" id="savenew" type="button" hidden>새 손님으로 저장</button><span class="mute" id="savemsg"></span></div>
   </div>
 
+</section>
+<div class="tabs" id="tabs" role="navigation" aria-label="기능 선택">
+  <h2 class="steph"><span class="stepn">2</span> 무엇을 볼까요?</h2>
+  <div class="grp"><button type="button" class="gb gname" data-g="name" aria-pressed="true"><span class="gi" aria-hidden="true">名</span><span><b>이름</b><small>감명 · 작명 · 영어</small></span></button><button type="button" class="gb gluck" data-g="luck" aria-pressed="false"><span class="gi" aria-hidden="true">運</span><span><b>운세</b><small>사주 · 궁합 · 신수 · 당사주 · 매화</small></span></button></div>
+  <h2 class="steph"><span class="stepn">3</span> 세부 메뉴</h2>
+  <div class="sub sname" id="sub-name"><button type="button" data-v="gam" aria-pressed="true">감명</button><button type="button" data-v="jak" aria-pressed="false">작명</button><button type="button" data-v="eng" aria-pressed="false">영어</button></div>
+  <div class="sub sluck" id="sub-luck" hidden><button type="button" data-v="saju" aria-pressed="false">사주</button><button type="button" data-v="gung" aria-pressed="false">궁합</button><button type="button" data-v="sinsu" aria-pressed="false">신수</button><button type="button" data-v="dang" aria-pressed="false">당사주</button><button type="button" data-v="mae" aria-pressed="false">매화역수</button></div>
+</div>
+<section class="card" id="incard" aria-labelledby="h-in">
+  <h2 id="h-in">이름 입력</h2>
   <div class="grid2">
     <div><label class="f" for="sur">성 (한글)</label><input id="sur" maxlength="2" placeholder="김" autocomplete="off"></div>
     <div id="givw"><label class="f" for="giv">이름 (한글)</label><input id="giv" maxlength="3" placeholder="현진" autocomplete="off"></div>
@@ -546,6 +566,7 @@ function getSaju() {
   let sj = null;
   if ($('#by').value || $('#bm').value || $('#bd').value) {
     if (!sd) throw '생년월일을 확인해 주세요. (음력 날짜가 맞는지, 윤달 여부도 확인)';
+    if (!st.gender && GROUP[st.mode] === 'luck') throw '성별(남자·여자)을 골라 주세요.';
     const tz = E.koreaTz(...sd);
     const known = st.tmode === 'clock' && !!$('#bt').value;
     const [hh, mm] = known ? $('#bt').value.split(':').map(Number) : [12, 0];
@@ -793,8 +814,11 @@ function setMode(m) {
   st.mode = m;
   const grp = GROUP[m]; if (grp) st.lastIn[grp] = m;
   $('#tabs').querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
+  $('#svbtn').setAttribute('aria-pressed', m === 'save');
+  $('#sajucard').hidden = m === 'save';
+  $('#h-in').textContent = { gam: '감명할 이름', jak: '작명 조건', eng: '영어 이름' }[m] || ''; $('#h-in').hidden = !$('#h-in').textContent;
   $('#tabs').querySelectorAll('button[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === grp));
-  $('#sub-name').hidden = grp === 'luck'; $('#sub-luck').hidden = grp !== 'luck';
+  $('#sub-name').hidden = grp !== 'name'; $('#sub-luck').hidden = grp !== 'luck'; const sh = $('#tabs').querySelectorAll('.steph'); sh[0].hidden = !grp; sh[1].hidden = !grp;
   const gu = m === 'gung', luckIn = ['saju', 'gung', 'sinsu', 'dang'].includes(m), mae = m === 'mae';
   $('#gungopt').hidden = !gu; $('#gunggo').hidden = !gu; $('#gungout').hidden = !gu || !$('#gungout').innerHTML;
   [['saju', '#sajuopt', '#sajugo', '#sajuout'], ['sinsu', '#sinsuopt', '#sinsugo', '#sinsuout'], ['dang', '#dangopt', '#danggo', '#dangout']].forEach(([k, o, b, out]) => { $(o).hidden = m !== k; $(b).hidden = m !== k; $(out).hidden = m !== k || !$(out).innerHTML; });
@@ -1292,6 +1316,7 @@ drawMcat();
 $('#mcat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.mcat = st.mcat === b.dataset.c ? null : b.dataset.c; drawMcat(); });
 $('#mq').addEventListener('input', () => { const c = X.qcat($('#mq').value); if (c && c !== st.mcat) { st.mcat = c; drawMcat(); } });
 
+$('#svbtn').addEventListener('click', () => setMode('save'));
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) setMode(st.lastIn[b.dataset.g]); else setMode(b.dataset.v); });
 segs('#sex', 'sex'); segs('#len', 'len');
 let dolQ = null;
@@ -1326,8 +1351,8 @@ function save(hg, hj, t) {
   showRec();
 }
 function showRec() {
-  const list = getRec(); $('#recw').hidden = !list.length;
-  $('#rec').innerHTML = list.map((x, i) => `<button type="button" data-i="${i}"><span>${esc(x.hg)} <span class="serif">${esc(x.hj)}</span></span><span class="mute">${esc(x.t)}점 · ${esc(x.at)}</span></button>`).join('');
+  $('#recw').hidden = true; return;
+  const list = getRec(); $('#rec').innerHTML = list.map((x, i) => `<button type="button" data-i="${i}"><span>${esc(x.hg)} <span class="serif">${esc(x.hj)}</span></span><span class="mute">${esc(x.t)}점 · ${esc(x.at)}</span></button>`).join('');
 }
 $('#rec').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; load(getRec()[+b.dataset.i].s); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 $('#ex').addEventListener('click', () => { load({ sur: '김', giv: '현진', cal: 'solar', by: '1990', bm: '5', bd: '15', bt: '10:30', pick: { s0: '金', g0: '賢', g1: '珍' } }); });
