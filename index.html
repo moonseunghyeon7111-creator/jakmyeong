@@ -1232,9 +1232,12 @@ function runSaju() {
     const f = p.gz ? (i === 2 ? 0 : Luck.favor(p.ge, sj)) + Luck.favor(p.ze, sj) : 0;
     const base = Math.max(8, Math.min(96, Math.round(55 + f * 1.1)));
     const ds = dae ? dae.filter(d => Math.min(d.age + 10, RANGE[i][1]) - Math.max(d.age, RANGE[i][0]) >= 5) : [];
-    const sc = ds.length ? Math.round(ds.reduce((a, d) => a + d.s, 0) / ds.length * 0.7 + base * 0.3) : base, st5 = Luck.stars(sc);
+    const bad = ds.filter(d => d.s <= 50 && d.sig.length >= 2);
+    let sc = ds.length ? Math.round(ds.reduce((a, d) => a + d.s, 0) / ds.length * 0.7 + base * 0.3) : base;
+    if (bad.length) sc = Math.min(sc, 64);
+    const st5 = Luck.stars(sc);
     const sigs = []; ds.forEach(d => d.sig.forEach(x => { if (!sigs.some(y => y.hard === x.hard)) sigs.push(x); }));
-    const tail = sc >= 66 ? '전체적으로 순탄하게 풀리는 시기입니다.' : sc >= 50 ? '좋은 일과 힘든 일이 섞여 있어 노력에 따라 달라지는 시기입니다.' : '어려움과 시련이 큰 시기입니다. 무리하지 말고 버티면 그 경험이 뒤에 큰 힘이 됩니다.';
+    const tail = bad.length && ds.length > bad.length ? `좋은 때와 힘든 때가 함께 있는 시기입니다. 특히 ${bad.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')}에 큰 고비가 오기 쉬우니 미리 대비하십시오.` : sc >= 66 ? '전체적으로 순탄하게 풀리는 시기입니다.' : sc >= 50 ? '좋은 일과 힘든 일이 섞여 있어 노력에 따라 달라지는 시기입니다.' : '어려움과 시련이 큰 시기입니다. 무리하지 말고 버티면 그 경험이 뒤에 큰 힘이 됩니다.';
     return { name: LN[i][0], age: LN[i][1], gz: p.gz || '？', tg: tg || '시간 모름', st: st5, g: st5 >= 4 ? 2 : st5 >= 3 ? 1 : 0, text: tg ? X.childText(X.PT[tg][i], Luck.childMode(sj, tg)) : '태어난 시간을 몰라 시주는 없지만, 대운으로 이 시기를 봅니다.', tail, ds, sigs };
   });
   const one10 = tg => X.SIN[tg].one.replace(/해$/, '시기');

@@ -30,6 +30,9 @@
   const pairIn = (L, a, b) => L.some(p => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a));
   const YUKHAP = ['子丑', '寅亥', '卯戌', '辰酉', '巳申', '午未'], CHUNG = ['子午', '丑未', '寅申', '卯酉', '辰戌', '巳亥'];
   const WONJIN = ['子未', '丑午', '寅酉', '卯申', '辰亥', '巳戌'], SAMHAP = ['申子辰', '亥卯未', '寅午戌', '巳酉丑'];
+  const HYUNG = ['寅巳', '巳申', '丑戌', '戌未', '子卯'];
+  const ZANG = { 子: '癸', 丑: '癸辛己', 寅: '戊丙甲', 卯: '乙', 辰: '乙癸戊', 巳: '戊庚丙', 午: '丙己丁', 未: '丁乙己', 申: '戊壬庚', 酉: '辛', 戌: '辛丁戊', 亥: '戊甲壬' };
+  const zhyung = (a, b) => pairIn(HYUNG, a, b);
   function zrel(a, b) {
     if (pairIn(CHUNG, a, b)) return '충';
     if (pairIn(YUKHAP, a, b)) return '육합';
@@ -229,26 +232,39 @@
     if (gm.length) out.push({ k: '귀문관살(鬼門關煞)', hard: `귀문관살(${gm.join(', ')})이 있어 직감과 영감이 뛰어나고 몹시 예민합니다. 신기(神氣)와 연관이 깊으며, 마음이 지치면 불면·신경 쇠약으로 나타나기 쉽습니다.`, soft: '직감과 영감이 뛰어나고 감수성이 예민한 사주입니다. 마음의 휴식을 꼭 챙기십시오.' });
     [[1, '월간', '청년기'], [3, '시간', '말년']].forEach(([i, nm, when]) => { const p = sj.pillars[i]; if (p.gz && pairIn(GANCHUNG, me, p.gz[0])) out.push({ k: `일간 충 (${nm})`, hard: `${nm} ${p.gz[0]}이(가) 일간 ${me}을(를) 정면으로 충합니다. ${when}에 삶을 뒤흔드는 큰 변화나 충격을 겪기 쉽습니다.`, soft: `${when}에 삶의 방향이 크게 바뀌는 변화가 있기 쉽습니다.` }); });
     Z.forEach((z, i) => { if (i === 2) return; const r = zrel(z, dz); if (r === '충' || r === '원진') out.push({ k: `배우자 자리 ${r}`, hard: `일지(배우자 자리) ${dz}가 ${['년지', '월지', '', '시지'][i]} ${z}와 ${r}입니다. 부부 사이에 갈등이 생기기 쉬우니 서로 이해하려는 노력이 특히 필요합니다.`, soft: '부부 사이에 서로를 이해하려는 노력이 특히 필요한 사주입니다.' }); });
-    const cw = childWeak(sj);
-    if (cw) out.push({ k: '자녀 인연이 약한 사주', hard: `자녀의 별(${sj.gender === 'f' ? '여자는 식상' : '남자는 관성'}, ${childEl(sj)})이 ${cw} 자녀 인연이 약하거나 늦은 사주입니다. 자녀 대신 제자·후배·아랫사람을 기르고 돕는 일에서 큰 보람을 찾습니다.`, soft: '아랫사람을 기르고 돕는 일에서 큰 보람을 찾는 사주입니다.' });
+    if (gwanMix(sj)) out.push({ k: '관살혼잡 (남편 인연)', hard: '남편의 별이 정관과 편관으로 섞여 있습니다(관살혼잡). 남편 인연이 한 번에 순탄하기 어렵고, 남편의 건강이나 떨어져 지냄 같은 큰 변화를 겪기 쉬운 사주입니다. 남편의 건강을 늘 살피고, 스스로 설 수 있는 힘을 길러 두면 좋습니다.', soft: '부부가 서로의 건강과 마음을 특히 잘 챙겨야 하는 사주입니다. 스스로 설 수 있는 힘을 길러 두면 좋습니다.' });
+    const cb = childBond(sj), star = `자녀의 별(${sj.gender === 'f' ? '여자는 식상' : '남자는 관성'}, ${childEl(sj)})`;
+    if (cb && cb.lv === 'none') out.push({ k: '자녀 인연이 약한 사주', hard: `${star}이 ${cb.why} 자녀 인연이 약한 사주입니다. 자녀를 두기 어렵거나 늦게·적게 두기 쉽고, 두더라도 떨어져 살거나 마음이 잘 통하지 않아 자녀 덕(효도·도움)을 보기 어렵습니다. 대신 제자·후배·아랫사람을 기르고 돕는 일에서 큰 보람을 찾으며, 노후는 스스로 준비해 두시면 좋습니다.`, soft: '아랫사람을 기르고 돕는 일에서 큰 보람을 찾는 사주입니다. 노후는 스스로 준비해 두시면 든든합니다.' });
+    if (cb && cb.lv === 'deok') out.push({ k: '자녀 덕이 약한 사주', hard: `${star}이 ${cb.why} 자녀는 두지만 자녀 덕이 약한 사주입니다. 자녀가 일찍 독립하거나 멀리 떨어져 살기 쉽고, 마음이 잘 통하지 않거나 자녀 걱정이 따르기 쉽습니다. 말년에 자녀의 효도와 도움을 크게 기대하기 어려우니, 노후는 스스로 준비해 두시면 좋습니다.`, soft: '자녀가 일찍 독립해 각자의 삶을 사는 사주입니다. 자녀에게 기대기보다 노후를 스스로 준비해 두시면 든든합니다.' });
     return out;
+  }
+  // 여자 사주: 천간과 지지 본기에 정관·편관이 함께 있으면 관살혼잡
+  function gwanMix(sj) {
+    if (sj.gender !== 'f') return false;
+    const me = sj.pillars[2].gz[0], tg = new Set();
+    sj.pillars.forEach((p, i) => { if (!p.gz) return; if (i !== 2) tg.add(tenGod(me, p.gz[0])); tg.add(tenGod(me, ZHI_MAIN[ZHI.indexOf(p.gz[1])])); });
+    return tg.has('정관') && tg.has('편관');
   }
   /* 자녀 인연: 여자 = 식상, 남자 = 관성 */
   function childEl(sj) { const i = elIdx(ganEl(sj.pillars[2].gz[0])); return sj.gender === 'f' ? EL[(i + 1) % 5] : sj.gender === 'm' ? EL[(i + 3) % 5] : null; }
-  function childWeak(sj) {
+  // 자녀 인연 단계: 'none' 인연 약함 / 'deok' 자녀는 두나 덕이 약함 / null 보통
+  function childBond(sj) {
     const ce = childEl(sj); if (!ce) return null;
     const killer = EL[(elIdx(ce) + 3) % 5];
-    if (sj.cnt[ce] === 0) return '없어';
-    if (sj.cnt[ce] <= 1 && sj.cnt[killer] >= 3) return '하나뿐인데 다른 기운에 눌려 있어';
-    return null;
+    if (sj.cnt[ce] >= 1 && sj.cnt[ce] <= 1 && sj.cnt[killer] >= 3) return { lv: 'none', why: '하나뿐인데 다른 기운에 눌려 있어' };
+    if (sj.cnt[ce] > 0) return null;
+    let come = false;
+    if (sj.daeun && sj.daeun.list) { const by = sj.solar[0]; come = sj.daeun.list.some(d => { const a = d.y - by; return a + 9 >= 15 && a <= 45 && (ganEl(d.gz[0]) === ce || [...ZANG[d.gz[1]]].some(g => ganEl(g) === ce)); }); }
+    return come ? { lv: 'deok', why: '사주에는 없고 운에서만 들어와' } : { lv: 'none', why: '없고 운에서도 잘 들어오지 않아' };
   }
+  function childWeak(sj) { const b = childBond(sj); return b && b.lv === 'none' ? b.why : null; }
   const isChildStar = (gender, tg) => gender === 'f' ? ['식신', '상관'].includes(tg) : gender === 'm' ? ['편관', '정관'].includes(tg) : false;
-  function childMode(sj, tg) { if (!sj || !sj.gender) return 'mix'; if (childWeak(sj)) return 'none'; if (tg && !isChildStar(sj.gender, tg)) return 'none'; return 'keep'; }
+  function childMode(sj, tg) { if (!sj || !sj.gender) return 'mix'; const b = childBond(sj); if (b && b.lv === 'none') return 'none'; if (tg && !isChildStar(sj.gender, tg)) return 'none'; return b ? 'deok' : 'keep'; }
   // 대운 점수 = 기본 점수 + 사건 신호 감점
   function daeunEval(sj, gz, age) {
     const kid = age != null && age < 20;
     const me = sj.pillars[2].gz[0], meEl = ganEl(me), dz = sj.pillars[2].gz[1], Z = sj.pillars.filter(p => p.gz).map(p => p.gz[1]);
-    let s = scoreGZ(gz, sj); const sig = [];
+    let s = scoreGZ(gz, sj); const sig = []; const s0 = s;
     const gwanEl = EL[(elIdx(meEl) + 3) % 5];
     if (ganEl(gz[0]) === gwanEl && sj.gwanCnt >= 3) { s -= 8; sig.push(kid ? { hard: '누르는 기운(관살)이 더해져 잔병치레가 잦거나 엄한 환경에서 마음고생을 하기 쉽습니다. 아이의 건강과 마음을 잘 살펴야 합니다.', soft: '건강과 마음을 잘 보살펴야 하는 시기입니다.' } : { hard: '누르는 기운(관살)이 더해져 시련과 압박이 커집니다. 건강과 신병을 조심해야 합니다.', soft: '책임과 부담이 커지는 시기입니다. 건강을 잘 챙기십시오.' }); }
     const r = zrel(gz[1], dz);
@@ -261,13 +277,23 @@
     }
     if (!kid && r === '충') { s -= 6; sig.push({ hard: '배우자 자리를 충하여 이사·이별·부부 갈등 같은 큰 변동이 생기기 쉽습니다.', soft: '가정과 생활에 변화가 많은 시기입니다.' }); }
     if (r === '원진') { s -= 6; sig.push(kid ? { hard: '일지(가정 자리)와 원진이라 부모님이나 가족과 서운함이 쌓이고, 마음 둘 곳을 찾아 외로움을 타기 쉽습니다.', soft: '가족과 마음을 많이 나누어야 하는 시기입니다.' } : { hard: '배우자 자리와 원진이라 부부 사이에 이유 모를 서운함과 갈등이 쌓이기 쉽습니다.', soft: '가까운 사이일수록 대화를 자주 나누어야 할 시기입니다.' }); }
+    if (!kid) {
+      const meI = elIdx(meEl), jaeEl = EL[(meI + 2) % 5], tgS = tenGod(me, gz[0]);
+      const hy = zhyung(gz[1], dz);
+      if (hy) { s -= 6; sig.push({ hard: '배우자 자리를 형(刑)하여 부부 사이나 배우자의 건강에 탈이 나기 쉽습니다. 서로의 몸과 마음을 잘 살피십시오.', soft: '가족의 건강을 잘 살펴야 하는 시기입니다.' }); }
+      const mz = sj.pillars[1].gz[1];
+      if (mz !== dz && (zrel(gz[1], mz) === '충' || zhyung(gz[1], mz))) { s -= 2; sig.push({ hard: '삶의 터전(월지)이 움직여 이사·이민·직장 이동 같은 큰 이동이 생기기 쉽습니다.', soft: '이사나 이동 같은 큰 변화가 있기 쉬운 시기입니다.' }); }
+      if ((tgS === '겁재' || tgS === '비견') && sj.cnt[jaeEl] >= 1) { s -= tgS === '겁재' ? 12 : 4; sig.push({ hard: tgS === '겁재' ? '겁재(재물을 빼앗는 기운)가 들어와 동업·보증·돈거래로 재물을 잃고 빚이 늘기 쉽습니다. 큰돈은 남과 섞지 말고 혼자 관리하십시오.' : '나와 같은 기운이 들어와 동업이나 돈거래에서 손해를 보기 쉽습니다. 계약은 꼼꼼히 하십시오.', soft: '동업이나 돈거래는 특히 신중해야 하는 시기입니다.' }); }
+      if (sj.gender === 'f' && (tgS === '겁재' || tgS === '비견' || tgS === '상관') && (hy || r === '충')) { s -= 8; sig.push({ hard: '여자에게 이 운은 남편의 자리를 흔듭니다. 남편의 건강과 인연에 큰 변화가 오기 쉬우니 남편의 몸을 특히 잘 살피십시오.', soft: '배우자의 건강을 특히 잘 챙겨야 하는 시기입니다.' }); }
+    }
     const grp = SAMHAP.find(g => g.includes(gz[1]));
     const meet = grp ? [...new Set(Z.concat(gz[1]).filter(z => grp.includes(z)))].length : 0;
     const grpEl = grp ? { 申子辰: '水', 亥卯未: '木', 寅午戌: '火', 巳酉丑: '金' }[grp] : null;
     if (meet >= 3 && grpEl === meEl) { s -= 12; sig.push(kid ? { hard: '나와 같은 기운(비겁)이 크게 뭉쳐 형제·친구와 경쟁이 많고, 집안 형편이 어려워지거나 아버지와 인연이 약해지기 쉽습니다.', soft: '형제·친구와 부딪치기 쉽고 집안 형편에 마음을 써야 하는 시기입니다.' } : { hard: sj.gender === 'f' ? '나와 같은 기운(비겁)이 크게 뭉쳐 경쟁자가 늘고 재물이 흩어지기 쉽습니다. 남편을 두고 경쟁하는 사람이 생기거나 남편과의 인연이 흔들리기 쉬우니 부부 사이를 잘 살펴야 합니다.' : '나와 같은 기운(비겁)이 크게 뭉쳐 재물과 아내를 두고 다투는 형국(군겁쟁재)입니다. 재물 손실이나 부부 이별을 조심해야 합니다.', soft: '주변에 경쟁이 많아지고 재물 관리에 특히 신경 써야 할 시기입니다.' }); }
     if (meet >= 3 && grpEl === EL[(elIdx(meEl) + 3) % 5]) { s -= 8; sig.push(kid ? { hard: '나를 누르는 기운이 크게 뭉쳐 몸이 약하거나 집안의 엄한 분위기로 힘든 시절을 보내기 쉽습니다.', soft: '건강과 마음을 잘 보살펴야 하는 시기입니다.' } : { hard: '나를 누르는 기운이 크게 뭉쳐 큰 압박과 시련이 옵니다.', soft: '큰 책임을 감당해야 하는 시기입니다.' }); }
     if (ganEl(gz[0]) === sj.yong && sig.length) sig.push({ hard: `다만 천간에 용신(${sj.yong})이 들어와 시련을 이겨 낼 길도 함께 열립니다.`, soft: '어려움 속에서도 이겨 낼 길이 열립니다.' });
+    if (s0 - s >= 18) s = Math.min(s, 50); // 큰 사건 신호가 겹치면 좋은 기운이어도 힘든 시기로 봅니다
     return { s: Math.max(5, Math.min(96, Math.round(s))), sig };
   }
-  root.Luck = { childWeak, childMode, isChildStar, natalSignals, daeunEval, favor, scoreGZ, ZHI_MAIN, ganEl, tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
+  root.Luck = { childBond, childWeak, childMode, isChildStar, natalSignals, daeunEval, favor, scoreGZ, ZHI_MAIN, ganEl, tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
 })(typeof window !== "undefined" ? window : globalThis);
