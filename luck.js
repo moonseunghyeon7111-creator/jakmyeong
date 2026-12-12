@@ -218,8 +218,13 @@
     const P = sj.pillars.filter(p => p.gz), Z = P.map(p => p.gz[1]), me = sj.pillars[2].gz[0], dz = sj.pillars[2].gz[1];
     const out = [];
     if (sj.gwanCnt >= 3) out.push({ k: '칠살이 강한 사주', hard: '나를 누르는 기운(편관·칠살)이 셋 이상으로 강합니다. 젊어서 시련과 압박을 크게 겪으며 단련되고, 영적으로 몹시 민감해 신병이나 종교·수행과의 깊은 인연으로 나타나기 쉽습니다. 이 기운을 다스리면 남을 지키고 이끄는 힘이 됩니다.', soft: '나를 단련시키는 기운이 강한 사주입니다. 젊어서 시련을 겪으며 단단해지고, 영적인 감각이 뛰어나 종교나 수행과 인연이 깊습니다.' });
+    const WHEN = ['어려서부터', '청년기에', '평생, 특히 중년에', '말년에'], POS = ['년지', '월지', '일지', '시지'];
+    const at = test => sj.pillars.map((p, i) => p.gz && test(p.gz[1], i) ? i : -1).filter(i => i >= 0);
     const hg = new Set([HWAGAE[sj.pillars[0].gz[1]], HWAGAE[dz]]);
-    if (Z.some((z, i) => hg.has(z))) out.push({ k: '화개살(華蓋)', hard: '화개살이 있어 종교·철학·예술과 인연이 깊습니다. 홀로 깊이 파고드는 힘이 있고, 세속보다 정신세계에서 길을 찾는 경우가 많습니다.', soft: '종교·철학·예술과 인연이 깊고, 마음공부에서 길을 찾는 사주입니다.' });
+    const hgAt = at((z, i) => hg.has(z) && !(i === 0 && HWAGAE[z] === z && !Z.slice(1).includes(z)));
+    if (hgAt.length) out.push({ k: '화개살(華蓋)', hard: `화개살(${hgAt.map(i => POS[i]).join('·')})이 있어 종교·철학·예술과 인연이 깊습니다. ${hgAt.map(i => WHEN[i]).join(', ')} 홀로 깊이 파고들며 세속보다 정신세계에서 길을 찾는 경우가 많습니다.`, soft: '종교·철학·예술과 인연이 깊고, 마음공부에서 길을 찾는 사주입니다.' });
+    const tmAt = at(z => z === '戌' || z === '亥');
+    if (tmAt.length) out.push({ k: '천문성(天門星)', hard: `천문성(${tmAt.map(i => POS[i] + ' ' + sj.pillars[i].gz[1]).join('·')})이 있어 영적 감각이 뛰어나고 기도·종교·명상과 인연이 깊습니다. ${tmAt.map(i => WHEN[i]).join(', ')} 영적인 일에 마음이 끌리고, 그 길에서 마음의 평안을 얻습니다.`, soft: `영적 감각이 뛰어나 ${tmAt.map(i => WHEN[i]).join(', ')} 기도나 마음공부에서 평안을 얻는 사주입니다.` });
     const gm = []; for (let i = 0; i < Z.length; i++) for (let j = i + 1; j < Z.length; j++) if (pairIn(GWIMUN, Z[i], Z[j])) gm.push(Z[i] + Z[j]);
     if (gm.length) out.push({ k: '귀문관살(鬼門關煞)', hard: `귀문관살(${gm.join(', ')})이 있어 직감과 영감이 뛰어나고 몹시 예민합니다. 신기(神氣)와 연관이 깊으며, 마음이 지치면 불면·신경 쇠약으로 나타나기 쉽습니다.`, soft: '직감과 영감이 뛰어나고 감수성이 예민한 사주입니다. 마음의 휴식을 꼭 챙기십시오.' });
     [[1, '월간', '청년기'], [3, '시간', '말년']].forEach(([i, nm, when]) => { const p = sj.pillars[i]; if (p.gz && pairIn(GANCHUNG, me, p.gz[0])) out.push({ k: `일간 충 (${nm})`, hard: `${nm} ${p.gz[0]}이(가) 일간 ${me}을(를) 정면으로 충합니다. ${when}에 삶을 뒤흔드는 큰 변화나 충격을 겪기 쉽습니다.`, soft: `${when}에 삶의 방향이 크게 바뀌는 변화가 있기 쉽습니다.` }); });
@@ -234,12 +239,19 @@
     const gwanEl = EL[(elIdx(meEl) + 3) % 5];
     if (ganEl(gz[0]) === gwanEl && sj.gwanCnt >= 3) { s -= 8; sig.push(kid ? { hard: '누르는 기운(관살)이 더해져 잔병치레가 잦거나 엄한 환경에서 마음고생을 하기 쉽습니다. 아이의 건강과 마음을 잘 살펴야 합니다.', soft: '건강과 마음을 잘 보살펴야 하는 시기입니다.' } : { hard: '누르는 기운(관살)이 더해져 시련과 압박이 커집니다. 건강과 신병을 조심해야 합니다.', soft: '책임과 부담이 커지는 시기입니다. 건강을 잘 챙기십시오.' }); }
     const r = zrel(gz[1], dz);
-    if (r === '충') { s -= 6; sig.push(kid ? { hard: '일지(가정 자리)를 충하여 이사나 전학이 잦고, 부모님 사이나 집안 형편에 큰 변동이 생기기 쉽습니다.', soft: '집안에 이사나 변화가 많은 시기입니다.' } : { hard: '배우자 자리를 충하여 이사·이별·부부 갈등 같은 큰 변동이 생기기 쉽습니다.', soft: '가정과 생활에 변화가 많은 시기입니다.' }); }
+    if (kid) {
+      const meI = elIdx(meEl), who = new Set();
+      sj.pillars.forEach((p, i) => { if (!p.gz || zrel(gz[1], p.gz[1]) !== '충') return; const e = ganEl(ZHI_MAIN[ZHI.indexOf(p.gz[1])]); if (e === EL[(meI + 2) % 5]) who.add('아버지'); if (e === EL[(meI + 4) % 5]) who.add('어머니'); });
+      const hitAny = sj.pillars.some(p => p.gz && zrel(gz[1], p.gz[1]) === '충');
+      if (hitAny && r !== '충') { s -= 4; sig.push({ hard: `이사·이민 같은 큰 이동이나 집안의 변화가 생기기 쉽습니다.${who.size ? ` 특히 ${[...who].join('·')}와의 인연에 큰 변화(떨어져 지냄·이별·사별)가 생기기 쉬우니 마음을 써야 합니다.` : ''}`, soft: '집안에 이사나 큰 변화가 있는 시기입니다.' }); }
+      if (r === '충') { s -= 6; sig.push({ hard: `가정 자리(일지)를 충하여 이사·이민 같은 큰 이동이나 가족과의 이별이 생기기 쉽습니다.${who.size ? ` 특히 ${[...who].join('·')}와의 인연에 큰 변화(떨어져 지냄·이별·사별)가 생기기 쉽습니다.` : ''}`, soft: '집안에 이사나 큰 변화가 있는 시기입니다.' }); }
+    }
+    if (!kid && r === '충') { s -= 6; sig.push({ hard: '배우자 자리를 충하여 이사·이별·부부 갈등 같은 큰 변동이 생기기 쉽습니다.', soft: '가정과 생활에 변화가 많은 시기입니다.' }); }
     if (r === '원진') { s -= 6; sig.push(kid ? { hard: '일지(가정 자리)와 원진이라 부모님이나 가족과 서운함이 쌓이고, 마음 둘 곳을 찾아 외로움을 타기 쉽습니다.', soft: '가족과 마음을 많이 나누어야 하는 시기입니다.' } : { hard: '배우자 자리와 원진이라 부부 사이에 이유 모를 서운함과 갈등이 쌓이기 쉽습니다.', soft: '가까운 사이일수록 대화를 자주 나누어야 할 시기입니다.' }); }
     const grp = SAMHAP.find(g => g.includes(gz[1]));
     const meet = grp ? [...new Set(Z.concat(gz[1]).filter(z => grp.includes(z)))].length : 0;
     const grpEl = grp ? { 申子辰: '水', 亥卯未: '木', 寅午戌: '火', 巳酉丑: '金' }[grp] : null;
-    if (meet >= 3 && grpEl === meEl) { s -= 12; sig.push(kid ? { hard: '나와 같은 기운(비겁)이 크게 뭉쳐 형제·친구와 경쟁이 많고, 집안 형편이 어려워지거나 아버지와 인연이 약해지기 쉽습니다.', soft: '형제·친구와 부딪치기 쉽고 집안 형편에 마음을 써야 하는 시기입니다.' } : { hard: sj.gender === 'f' ? '나와 같은 기운(비겁)이 크게 뭉쳐 경쟁자가 늘고 재물이 흩어지기 쉽습니다.' : '나와 같은 기운(비겁)이 크게 뭉쳐 재물과 아내를 두고 다투는 형국(군겁쟁재)입니다. 재물 손실이나 부부 이별을 조심해야 합니다.', soft: '주변에 경쟁이 많아지고 재물 관리에 특히 신경 써야 할 시기입니다.' }); }
+    if (meet >= 3 && grpEl === meEl) { s -= 12; sig.push(kid ? { hard: '나와 같은 기운(비겁)이 크게 뭉쳐 형제·친구와 경쟁이 많고, 집안 형편이 어려워지거나 아버지와 인연이 약해지기 쉽습니다.', soft: '형제·친구와 부딪치기 쉽고 집안 형편에 마음을 써야 하는 시기입니다.' } : { hard: sj.gender === 'f' ? '나와 같은 기운(비겁)이 크게 뭉쳐 경쟁자가 늘고 재물이 흩어지기 쉽습니다. 남편을 두고 경쟁하는 사람이 생기거나 남편과의 인연이 흔들리기 쉬우니 부부 사이를 잘 살펴야 합니다.' : '나와 같은 기운(비겁)이 크게 뭉쳐 재물과 아내를 두고 다투는 형국(군겁쟁재)입니다. 재물 손실이나 부부 이별을 조심해야 합니다.', soft: '주변에 경쟁이 많아지고 재물 관리에 특히 신경 써야 할 시기입니다.' }); }
     if (meet >= 3 && grpEl === EL[(elIdx(meEl) + 3) % 5]) { s -= 8; sig.push(kid ? { hard: '나를 누르는 기운이 크게 뭉쳐 몸이 약하거나 집안의 엄한 분위기로 힘든 시절을 보내기 쉽습니다.', soft: '건강과 마음을 잘 보살펴야 하는 시기입니다.' } : { hard: '나를 누르는 기운이 크게 뭉쳐 큰 압박과 시련이 옵니다.', soft: '큰 책임을 감당해야 하는 시기입니다.' }); }
     if (ganEl(gz[0]) === sj.yong && sig.length) sig.push({ hard: `다만 천간에 용신(${sj.yong})이 들어와 시련을 이겨 낼 길도 함께 열립니다.`, soft: '어려움 속에서도 이겨 낼 길이 열립니다.' });
     return { s: Math.max(5, Math.min(96, Math.round(s))), sig };
