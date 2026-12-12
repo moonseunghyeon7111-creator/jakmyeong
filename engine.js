@@ -186,12 +186,22 @@
     else if (cnt[me] >= cnt[mom]) { yong = gwan; hee = ctl(me); gi = mom; } // 비겁이 많으면 관성으로 다스림
     else { yong = ctl(me); hee = gen(me); gi = mom; }               // 인성이 많으면 재성으로 덜어냄
     const lack = EL.filter(e => cnt[e] === 0), much = EL.filter(e => cnt[e] >= 3);
+    // 정밀 보정: 관살 과다, 조후
+    let method = '억부';
+    const killer = e => EL[(EL.indexOf(e) + 3) % 5]; // e를 극하는 오행
+    const mz = p[1].gz[1];
+    if (cnt[gwan] >= 3) {
+      if (ratio >= 0.4) { yong = gen(me); hee = me; gi = killer(yong); method = '식상제살'; }
+      else { yong = mom; hee = me; gi = killer(yong); method = '인성화살'; }
+    } else if ('亥子丑'.includes(mz) && cnt['火'] === 0) { yong = '火'; hee = '木'; gi = '水'; method = '조후'; }
+    else if ('巳午未'.includes(mz) && cnt['水'] === 0) { yong = '水'; hee = '金'; gi = '土'; method = '조후'; }
+    if (hee === yong) hee = mom === yong ? me : mom;
     const label = ratio >= 0.62 ? '신강' : ratio >= 0.5 ? '약간 신강' : ratio >= 0.38 ? '약간 신약' : '신약';
     let daeun = null;
     if (o.gender === 'm' || o.gender === 'f') {
       try { const yun = ecYM.getYun(o.gender === 'm' ? 1 : 0, o.sect || 1); daeun = { fwd: yun.isForward(), list: yun.getDaYun(10).slice(1).map(dd => ({ gz: dd.getGanZhi(), y: dd.getStartYear() })) }; } catch (e) { daeun = null; }
     }
-    return { daeun, gender: o.gender || '', solar: [y, m, d], corr, byBranch, pillars: p, cnt, me, ratio, strong, label, yong, hee, gi, lack, much, timeKnown: o.timeKnown };
+    return { method, gwanCnt: cnt[gwan], daeun, gender: o.gender || '', solar: [y, m, d], corr, byBranch, pillars: p, cnt, me, ratio, strong, label, yong, hee, gi, lack, much, timeKnown: o.timeKnown };
   }
 
   /* ---------- 이름 감명 ---------- */

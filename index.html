@@ -578,7 +578,7 @@ function run(fromJak, preset) {
       <div class="els">${E.EL.map(e => `<div class="e-${e}"><span><span class="chipel">${e} ${E.ELK[e]}</span></span><span class="bar"><i style="width:${sj.cnt[e] / 8 * 100}%"></i></span><span>${sj.cnt[e]}</span></div>`).join('')}</div>
       <div class="tags"><span>일간 <b class="serif">${sj.pillars[2].gz[0]}</b> (${sj.me})</span><span>${sj.label} (${Math.round(sj.ratio * 100)}%)</span><span>용신 <b>${sj.yong}</b></span><span>희신 <b>${sj.hee}</b></span><span>기신 <b>${sj.gi}</b></span>
       ${sj.lack.length ? `<span>없는 오행 <b>${sj.lack.join('·')}</b></span>` : ''}${sj.much.length ? `<span>많은 오행 <b>${sj.much.join('·')}</b></span>` : ''}</div>
-      <p class="mute">용신은 일간의 강약으로 정한 간이 판단입니다. 조후(계절의 춥고 더움)는 상담자가 함께 살펴 주세요.</p></div>`;
+      <p class="mute">용신은 일간의 강약, 관살의 많고 적음, 계절(조후)을 함께 보아 정했습니다. 판단 방법: ${sj.method}</p></div>`;
   }
   h += `<div class="card"><h2>이름 명식</h2><div class="nm">${chars.map((c, i) => `<div class="nc"><div class="h">${esc(c.hj)}</div><div><b>${esc((c.hun ?? hunOf(c.hj)))}</b></div><div class="r">${esc(c.hg)} · ${c.won}획 · ${r.yy[i]}</div>
       <div><span class="e-${c.el} chipel">자원 ${c.el}</span></div><div style="margin-top:4px"><span class="e-${r.sound[i]} chipel">발음 ${r.sound[i] || '-'}</span></div></div>`).join('')}</div></div>`;
@@ -1213,18 +1213,25 @@ function runSaju() {
   const g = sj.pillars[2].gz[0], d = X.DAY[g], nm = $('#clabel').value.trim() || '손님', P = [...sj.pillars].reverse();
   const weakEl = sj.lack.length ? sj.lack : [E.EL.reduce((a, e) => sj.cnt[e] < sj.cnt[a] ? e : a, E.EL[0])];
   const lk = X.LUCKY[sj.yong];
+  const sig0 = Luck.natalSignals(sj);
   const LN = [['초년운', '0~20세'], ['청년운', '20~40세'], ['중년운', '40~60세'], ['말년운', '60세 이후']];
-  const life = sj.pillars.map((p, i) => {
-    if (!p.gz) return null;
-    const tg = i === 2 ? Luck.tenGod(g, Luck.ZHI_MAIN['子丑寅卯辰巳午未申酉戌亥'.indexOf(p.gz[1])]) : Luck.tenGod(g, p.gz[0]);
-    const f = (i === 2 ? 0 : Luck.favor(p.ge, sj)) + Luck.favor(p.ze, sj);
-    const sc = Math.max(8, Math.min(96, Math.round(55 + f * 1.1))), st5 = Luck.stars(sc);
-    return { name: LN[i][0], age: LN[i][1], gz: p.gz, tg, st: st5, g: st5 >= 4 ? 2 : st5 >= 3 ? 1 : 0, text: X.PT[tg][i], tail: f > 4 ? '이 시기의 기운이 손님에게 도움이 되어 순탄하게 풀립니다.' : f < -4 ? '다만 이 시기의 기운이 부담이 되어, 애쓰는 만큼 고생도 따릅니다.' : '좋고 나쁨이 섞여 노력에 따라 달라지는 시기입니다.' };
-  });
   const by = sj.solar[0], cy = new Date().getFullYear();
-  const dae = sj.daeun ? sj.daeun.list.map(d => { const s0 = Luck.scoreGZ(d.gz, sj), tg = Luck.tenGod(g, d.gz[0]); return { gz: d.gz, y: d.y, age: d.y - by, s: s0, st: Luck.stars(s0), tg, good: Luck.favor(Luck.ganEl(d.gz[0]), sj) >= 0, now: cy >= d.y && cy < d.y + 10 }; }) : null;
+  const dae = sj.daeun ? sj.daeun.list.map(d => { const ev = Luck.daeunEval(sj, d.gz), tg = Luck.tenGod(g, d.gz[0]); return { gz: d.gz, y: d.y, age: d.y - by, s: ev.s, sig: ev.sig, st: Luck.stars(ev.s), tg, good: ev.s >= 55, now: cy >= d.y && cy < d.y + 10 }; }) : null;
   const nowD = dae && dae.find(d => d.now), bestD = dae ? [...dae].filter(d => d.age < 80).sort((a, b) => b.s - a.s || a.age - b.age).slice(0, 2) : [], worstD = dae ? [...dae].filter(d => d.age < 80).sort((a, b) => a.s - b.s || a.age - b.age).slice(0, 2) : [];
+  const RANGE = [[0, 20], [20, 40], [40, 60], [60, 90]];
+  const life = sj.pillars.map((p, i) => {
+    if (!p.gz && !dae) return null;
+    const tg = p.gz ? (i === 2 ? Luck.tenGod(g, Luck.ZHI_MAIN['子丑寅卯辰巳午未申酉戌亥'.indexOf(p.gz[1])]) : Luck.tenGod(g, p.gz[0])) : null;
+    const f = p.gz ? (i === 2 ? 0 : Luck.favor(p.ge, sj)) + Luck.favor(p.ze, sj) : 0;
+    const base = Math.max(8, Math.min(96, Math.round(55 + f * 1.1)));
+    const ds = dae ? dae.filter(d => Math.min(d.age + 10, RANGE[i][1]) - Math.max(d.age, RANGE[i][0]) >= 5) : [];
+    const sc = ds.length ? Math.round(ds.reduce((a, d) => a + d.s, 0) / ds.length * 0.7 + base * 0.3) : base, st5 = Luck.stars(sc);
+    const sigs = []; ds.forEach(d => d.sig.forEach(x => { if (!sigs.some(y => y.hard === x.hard)) sigs.push(x); }));
+    const tail = sc >= 66 ? '전체적으로 순탄하게 풀리는 시기입니다.' : sc >= 50 ? '좋은 일과 힘든 일이 섞여 있어 노력에 따라 달라지는 시기입니다.' : '어려움과 시련이 큰 시기입니다. 무리하지 말고 버티면 그 경험이 뒤에 큰 힘이 됩니다.';
+    return { name: LN[i][0], age: LN[i][1], gz: p.gz || '？', tg: tg || '시간 모름', st: st5, g: st5 >= 4 ? 2 : st5 >= 3 ? 1 : 0, text: tg ? X.PT[tg][i] : '태어난 시간을 몰라 시주는 없지만, 대운으로 이 시기를 봅니다.', tail, ds, sigs };
+  });
   const one10 = tg => X.SIN[tg].one.replace(/해$/, '시기');
+  const dtitle = d => d.good ? `"${one10(d.tg)}"` : `${d.tg}(${Luck.TEN[d.tg].k})의 기운이 힘들게 작용하는 시기`;
   const html = `<div class="card rp"><h2>사주 풀이</h2>
     <p class="mute" style="margin:-4px 0 10px">${esc(nm)} · 양력 ${sj.solar.join('.')}${sj.timeKnown ? '' : ' · 시간 모름'}</p>
     <div class="pillars">${P.map(p => p.gz ? `<div class="pl"><div class="k">${p.k}</div><div class="h e-${p.ge}">${p.gz[0]}</div><div class="s">${p.gk} · ${p.ge}</div><div class="h e-${p.ze}">${p.gz[1]}</div><div class="s">${p.zk} · ${p.ze}</div></div>` : `<div class="pl"><div class="k">${p.k}</div><div class="h" style="color:var(--line)">？</div><div class="s">시간 모름</div></div>`).join('')}</div>
@@ -1240,26 +1247,29 @@ function runSaju() {
     <h3 class="rp-h">힘의 세기 — ${sj.label}${TI(sj.strong ? '신강' : '신약')}</h3>
     <p>${X.STRENGTH[sj.label]}</p>
     <h3 class="rp-h">나에게 약이 되는 기운 — ${sj.yong}(${E.ELK[sj.yong]})${TI('용신')}</h3>
+    <p class="mute" style="margin:-4px 0 8px">판단 방법: ${({ 억부: '나의 힘이 센지 약한지를 보고 정했습니다.', 식상제살: `나를 누르는 기운(관살)이 강해, 그 기운을 다스리는 ${sj.yong}이(가) 약이 됩니다.`, 인성화살: `나를 누르는 기운이 강하고 내 힘이 약해, 그 기운을 나에게 이롭게 바꿔 주는 ${sj.yong}이(가) 약이 됩니다.`, 조후: `태어난 계절이 너무 춥거나 더워, 온도를 맞춰 주는 ${sj.yong}이(가) 약이 됩니다.` })[sj.method]}</p>
     <p>${esc(nim(nm))}에게는 <b style="display:inline">${sj.yong}</b> 기운이 가장 도움이 되고, 그다음은 ${sj.hee}${TI('희신')} 기운입니다. 반대로 ${sj.gi}${TI('기신')} 기운이 강한 해와 달에는 조심하는 것이 좋습니다. 생활에서 ${sj.yong} 기운을 가까이하는 방법은 이렇습니다.</p>
     <dl class="lk"><dt>행운의 색</dt><dd>${lk.color}</dd><dt>좋은 방향</dt><dd>${lk.dir}</dd><dt>행운의 숫자</dt><dd>${lk.num}</dd><dt>좋은 계절</dt><dd>${lk.season}</dd><dt>어울리는 분야</dt><dd>${lk.job}</dd><dt>생활 습관</dt><dd>${lk.life}</dd></dl>
+    ${sig0.length ? `<h3 class="rp-h">사주에 담긴 특별한 신호</h3><div class="area">${sig0.map(z => `<div><b>${z.k}</b><p>${z.hard}</p></div>`).join('')}</div>` : ''}
     <h3 class="rp-h">초년 · 청년 · 중년 · 말년</h3>
-    <p class="mute" style="margin:-4px 0 10px">사주의 네 기둥(년·월·일·시)이 각각 한 시기를 맡습니다. 그 기둥의 기운이 손님에게 도움이 되는지로 별점을 매겼습니다.</p>
-    <div class="dang">${life.map(x => x ? `<div class="ds g${x.g}"><div class="mute">${x.name} · ${x.age}</div><div class="seal" style="font-size:30px">${x.gz}</div><b>${x.tg}</b> <span class="stars" style="font-size:15px">${'★'.repeat(x.st)}${'☆'.repeat(5 - x.st)}</span><p><b style="font-size:16px">${x.text}</b></p><p class="mute">${x.tail}</p></div>` : `<div class="ds g1"><div class="mute">말년운 · 60세 이후</div><div class="seal" style="font-size:30px">？</div><b>시간 모름</b><p>태어난 시간을 모르면 말년(시주)은 볼 수 없습니다. 아래 대운의 60세 이후 흐름을 참고하십시오.</p></div>`).join('')}</div>
+    <p class="mute" style="margin:-4px 0 10px">${dae ? '그 나이대에 지나는 대운(10년 운)을 주로 보고, 네 기둥(년·월·일·시)의 기운을 함께 보아 별점을 매겼습니다.' : '사주의 네 기둥(년·월·일·시)이 각각 한 시기를 맡습니다. 성별을 고르면 대운까지 반영해 더 정확해집니다.'}</p>
+    <div class="dang">${life.map(x => x ? `<div class="ds g${x.g}"><div class="mute">${x.name} · ${x.age}</div><div class="seal" style="font-size:30px">${x.gz}</div><b>${x.tg}</b> <span class="stars" style="font-size:15px">${'★'.repeat(x.st)}${'☆'.repeat(5 - x.st)}</span><p><b style="font-size:16px">${x.tail}</b></p><p>${x.text}</p>${x.ds.length ? `<p class="mute" style="margin-top:6px">이 시기 대운: ${x.ds.map(d => `${d.age}~${d.age + 9}세 ${d.gz} ${'★'.repeat(d.st)}`).join(', ')}</p>` : ''}${x.sigs.map(z => `<p style="margin-top:6px;color:var(--fire)">· ${z.hard}</p>`).join('')}</div>` : `<div class="ds g1"><div class="mute">말년운 · 60세 이후</div><div class="seal" style="font-size:30px">？</div><b>시간 모름</b><p>태어난 시간을 모르면 말년(시주)은 볼 수 없습니다. 아래 대운의 60세 이후 흐름을 참고하십시오.</p></div>`).join('')}</div>
     ${dae ? `<h3 class="rp-h">10년마다 바뀌는 큰 운 (대운)${TI('대운')}</h3>
     <p class="mute" style="margin:-4px 0 8px">막대가 높을수록 좋은 시기입니다. 빨간 테두리가 지금 지나고 있는 대운입니다.</p>
     <div class="dw">${dae.map(d => `<div class="s${d.st}${d.now ? ' now' : ''}"><span>${d.st}</span><div class="b" style="height:${Math.max(12, d.s)}%"></div><div class="gz">${d.gz}</div></div>`).join('')}</div>
     <div class="dax">${dae.map(d => `<div${d.now ? ' style="color:var(--acc);font-weight:700"' : ''}>${d.age}세</div>`).join('')}</div>
-    ${nowD ? `<p class="lead"><b style="display:block;margin-bottom:4px">지금 대운 — ${nowD.age}~${nowD.age + 9}세 ${nowD.gz} (${nowD.y}~${nowD.y + 9}년)</b>"${one10(nowD.tg)}" ${nowD.good ? Luck.TEN[nowD.tg].g : Luck.TEN[nowD.tg].b}</p>` : ''}
+    ${nowD ? `<p class="lead"><b style="display:block;margin-bottom:4px">지금 대운 — ${nowD.age}~${nowD.age + 9}세 ${nowD.gz} (${nowD.y}~${nowD.y + 9}년)</b>${dtitle(nowD)} ${nowD.good ? Luck.TEN[nowD.tg].g : Luck.TEN[nowD.tg].b}${nowD.sig.map(z => ' ' + z.hard).join('')}</p>` : ''}
     <p>가장 좋은 시기: <b>${bestD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')}</b> · 조심할 시기: <b>${worstD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')}</b></p>
-    <details class="more"><summary>대운 10년씩 자세히 보기</summary><div class="dl">${dae.map(d => `<div class="s${d.st}${d.now ? ' now' : ''}"><b>${d.age}~${d.age + 9}세 · ${d.gz} · ${d.tg}</b> <span class="stars" style="font-size:14px">${'★'.repeat(d.st)}${'☆'.repeat(5 - d.st)}</span><p style="margin:4px 0 0">"${one10(d.tg)}" ${d.good ? Luck.TEN[d.tg].g : Luck.TEN[d.tg].b}</p></div>`).join('')}</div></details>`
+    <details class="more"><summary>대운 10년씩 자세히 보기</summary><div class="dl">${dae.map(d => `<div class="s${d.st}${d.now ? ' now' : ''}"><b>${d.age}~${d.age + 9}세 · ${d.gz} · ${d.tg}</b> <span class="stars" style="font-size:14px">${'★'.repeat(d.st)}${'☆'.repeat(5 - d.st)}</span><p style="margin:4px 0 0">${dtitle(d)} ${d.good ? Luck.TEN[d.tg].g : Luck.TEN[d.tg].b}</p>${d.sig.map(z => `<p style="margin:4px 0 0;color:var(--fire)">· ${z.hard}</p>`).join('')}</div>`).join('')}</div></details>`
     : `<div class="warn" style="background:var(--card);border-color:var(--line)"><b>대운을 보려면 성별을 골라 주십시오.</b><br>맨 위 손님 정보의 "성별"에서 남자·여자를 고르고 다시 [사주 풀이 보기]를 누르면 10년마다 바뀌는 운의 그래프가 나옵니다.</div>`}
     <h3 class="rp-h">건강</h3>
     <p>${weakEl.map(e => X.ORGAN[e]).join(', ')} 쪽이 상대적으로 약하기 쉽습니다. 평소에 이곳을 잘 살피고 정기 검진을 받으십시오.</p>
     ${copyHTML('사주 풀이 글로 복사')}</div>`;
   const txt = `【 사주 풀이 】 ${nm}\n사주 ${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')}\n\n한마디로 — "${d.one}"\n일간 ${g}(${sj.me}), ${d.sym}의 기운입니다. ${d.body}\n· 장점: ${d.good}\n· 조심할 점: ${d.weak}.\n· 어울리는 일: ${d.job}\n\n` +
     `◆ 다섯 기운: ${E.EL.map(e => e + sj.cnt[e]).join(' ')}\n` + sj.much.map(e => '· ' + X.MUCH[e]).join('\n') + (sj.much.length ? '\n' : '') + sj.lack.map(e => '· ' + X.LACK[e]).join('\n') + (sj.lack.length ? '\n' : '') +
-    `\n◆ 초년·청년·중년·말년\n` + life.map(x => x ? `· ${x.name}(${x.age}) ${x.gz} ${x.tg} ${'★'.repeat(x.st)}${'☆'.repeat(5 - x.st)} — ${x.text} ${x.tail}` : '· 말년운: 태어난 시간을 몰라 볼 수 없습니다.').join('\n') + '\n' +
-    (dae ? `\n◆ 대운 (10년 운)\n` + dae.map(d => `${d.now ? '▶ ' : '· '}${d.age}~${d.age + 9}세 ${d.gz} ${'★'.repeat(d.st)}${'☆'.repeat(5 - d.st)} "${one10(d.tg)}"`).join('\n') + `\n가장 좋은 시기: ${bestD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')} / 조심할 시기: ${worstD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')}\n` : '') +
+    (sig0.length ? `\n◆ 사주의 특징\n` + sig0.map(z => '· ' + z.soft).join('\n') + '\n' : '') +
+    `\n◆ 초년·청년·중년·말년\n` + life.map(x => x ? `· ${x.name}(${x.age}) ${'★'.repeat(x.st)}${'☆'.repeat(5 - x.st)} — ${x.tail} ${x.text}${x.sigs.length ? ' ' + x.sigs.map(z => z.soft).join(' ') : ''}` : '· 말년운: 태어난 시간을 몰라 볼 수 없습니다.').join('\n') + '\n' +
+    (dae ? `\n◆ 대운 (10년 운)\n` + dae.map(d => `${d.now ? '▶ ' : '· '}${d.age}~${d.age + 9}세 ${d.gz} ${'★'.repeat(d.st)}${'☆'.repeat(5 - d.st)} ${dtitle(d)}${d.sig.length ? ' — ' + d.sig.map(z => z.soft).join(' ') : ''}`).join('\n') + `\n가장 좋은 시기: ${bestD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')} / 조심할 시기: ${worstD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')}\n` : '') +
     `\n◆ 힘의 세기: ${sj.label}\n${X.STRENGTH[sj.label]}\n\n◆ 나에게 약이 되는 기운: ${sj.yong} (희신 ${sj.hee}, 기신 ${sj.gi})\n행운의 색 ${lk.color} / 방향 ${lk.dir} / 숫자 ${lk.num} / 계절 ${lk.season}\n어울리는 분야: ${lk.job}\n${lk.life}\n\n◆ 건강: ${weakEl.map(e => X.ORGAN[e]).join(', ')} 쪽을 잘 살피십시오.`;
   const box = $('#sajuout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
 }

@@ -209,5 +209,39 @@
       byun: { up: bUp, lo: bLo, L: L2, hex: hexOf(bUp, bLo), rel: bG } };
   }
 
-  root.Luck = { favor, scoreGZ, ZHI_MAIN, ganEl, tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
+  /* ---------- 특별 신호 ---------- */
+  const GWIMUN = ['子酉', '丑午', '寅未', '卯申', '辰亥', '巳戌'];
+  const GANCHUNG = ['甲庚', '乙辛', '丙壬', '丁癸'];
+  const HWAGAE = { 寅: '戌', 午: '戌', 戌: '戌', 申: '辰', 子: '辰', 辰: '辰', 巳: '丑', 酉: '丑', 丑: '丑', 亥: '未', 卯: '未', 未: '未' };
+  const elIdx = e => EL.indexOf(e);
+  function natalSignals(sj) {
+    const P = sj.pillars.filter(p => p.gz), Z = P.map(p => p.gz[1]), me = sj.pillars[2].gz[0], dz = sj.pillars[2].gz[1];
+    const out = [];
+    if (sj.gwanCnt >= 3) out.push({ k: '칠살이 강한 사주', hard: '나를 누르는 기운(편관·칠살)이 셋 이상으로 강합니다. 젊어서 시련과 압박을 크게 겪으며 단련되고, 영적으로 몹시 민감해 신병이나 종교·수행과의 깊은 인연으로 나타나기 쉽습니다. 이 기운을 다스리면 남을 지키고 이끄는 힘이 됩니다.', soft: '나를 단련시키는 기운이 강한 사주입니다. 젊어서 시련을 겪으며 단단해지고, 영적인 감각이 뛰어나 종교나 수행과 인연이 깊습니다.' });
+    const hg = new Set([HWAGAE[sj.pillars[0].gz[1]], HWAGAE[dz]]);
+    if (Z.some((z, i) => hg.has(z))) out.push({ k: '화개살(華蓋)', hard: '화개살이 있어 종교·철학·예술과 인연이 깊습니다. 홀로 깊이 파고드는 힘이 있고, 세속보다 정신세계에서 길을 찾는 경우가 많습니다.', soft: '종교·철학·예술과 인연이 깊고, 마음공부에서 길을 찾는 사주입니다.' });
+    const gm = []; for (let i = 0; i < Z.length; i++) for (let j = i + 1; j < Z.length; j++) if (pairIn(GWIMUN, Z[i], Z[j])) gm.push(Z[i] + Z[j]);
+    if (gm.length) out.push({ k: '귀문관살(鬼門關煞)', hard: `귀문관살(${gm.join(', ')})이 있어 직감과 영감이 뛰어나고 몹시 예민합니다. 신기(神氣)와 연관이 깊으며, 마음이 지치면 불면·신경 쇠약으로 나타나기 쉽습니다.`, soft: '직감과 영감이 뛰어나고 감수성이 예민한 사주입니다. 마음의 휴식을 꼭 챙기십시오.' });
+    [[1, '월간', '청년기'], [3, '시간', '말년']].forEach(([i, nm, when]) => { const p = sj.pillars[i]; if (p.gz && pairIn(GANCHUNG, me, p.gz[0])) out.push({ k: `일간 충 (${nm})`, hard: `${nm} ${p.gz[0]}이(가) 일간 ${me}을(를) 정면으로 충합니다. ${when}에 삶을 뒤흔드는 큰 변화나 충격을 겪기 쉽습니다.`, soft: `${when}에 삶의 방향이 크게 바뀌는 변화가 있기 쉽습니다.` }); });
+    Z.forEach((z, i) => { if (i === 2) return; const r = zrel(z, dz); if (r === '충' || r === '원진') out.push({ k: `배우자 자리 ${r}`, hard: `일지(배우자 자리) ${dz}가 ${['년지', '월지', '', '시지'][i]} ${z}와 ${r}입니다. 부부 사이에 갈등이 생기기 쉬우니 서로 이해하려는 노력이 특히 필요합니다.`, soft: '부부 사이에 서로를 이해하려는 노력이 특히 필요한 사주입니다.' }); });
+    return out;
+  }
+  // 대운 점수 = 기본 점수 + 사건 신호 감점
+  function daeunEval(sj, gz) {
+    const me = sj.pillars[2].gz[0], meEl = ganEl(me), dz = sj.pillars[2].gz[1], Z = sj.pillars.filter(p => p.gz).map(p => p.gz[1]);
+    let s = scoreGZ(gz, sj); const sig = [];
+    const gwanEl = EL[(elIdx(meEl) + 3) % 5];
+    if (ganEl(gz[0]) === gwanEl && sj.gwanCnt >= 3) { s -= 8; sig.push({ hard: '누르는 기운(관살)이 더해져 시련과 압박이 커집니다. 건강과 신병을 조심해야 합니다.', soft: '책임과 부담이 커지는 시기입니다. 건강을 잘 챙기십시오.' }); }
+    const r = zrel(gz[1], dz);
+    if (r === '충') { s -= 6; sig.push({ hard: '배우자 자리를 충하여 이사·이별·부부 갈등 같은 큰 변동이 생기기 쉽습니다.', soft: '가정과 생활에 변화가 많은 시기입니다.' }); }
+    if (r === '원진') { s -= 6; sig.push({ hard: '배우자 자리와 원진이라 부부 사이에 이유 모를 서운함과 갈등이 쌓이기 쉽습니다.', soft: '가까운 사이일수록 대화를 자주 나누어야 할 시기입니다.' }); }
+    const grp = SAMHAP.find(g => g.includes(gz[1]));
+    const meet = grp ? [...new Set(Z.concat(gz[1]).filter(z => grp.includes(z)))].length : 0;
+    const grpEl = grp ? { 申子辰: '水', 亥卯未: '木', 寅午戌: '火', 巳酉丑: '金' }[grp] : null;
+    if (meet >= 3 && grpEl === meEl) { s -= 12; sig.push({ hard: sj.gender === 'f' ? '나와 같은 기운(비겁)이 크게 뭉쳐 경쟁자가 늘고 재물이 흩어지기 쉽습니다.' : '나와 같은 기운(비겁)이 크게 뭉쳐 재물과 아내를 두고 다투는 형국(군겁쟁재)입니다. 재물 손실이나 부부 이별을 조심해야 합니다.', soft: '주변에 경쟁이 많아지고 재물 관리에 특히 신경 써야 할 시기입니다.' }); }
+    if (meet >= 3 && grpEl === EL[(elIdx(meEl) + 3) % 5]) { s -= 8; sig.push({ hard: '나를 누르는 기운이 크게 뭉쳐 큰 압박과 시련이 옵니다.', soft: '큰 책임을 감당해야 하는 시기입니다.' }); }
+    if (ganEl(gz[0]) === sj.yong && sig.length) sig.push({ hard: `다만 천간에 용신(${sj.yong})이 들어와 시련을 이겨 낼 길도 함께 열립니다.`, soft: '어려움 속에서도 이겨 낼 길이 열립니다.' });
+    return { s: Math.max(5, Math.min(96, Math.round(s))), sig };
+  }
+  root.Luck = { natalSignals, daeunEval, favor, scoreGZ, ZHI_MAIN, ganEl, tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
 })(typeof window !== "undefined" ? window : globalThis);
