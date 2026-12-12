@@ -1117,7 +1117,7 @@ function runSinsu() {
       <div><b>일 · 직장 · 사업</b><p>${X.SIN[r.tgG].work}</p></div>
       <div><b>재물</b><p>${X.SIN[r.tgZ].money}</p></div>
       <div><b>건강</b><p>${X.SIN[r.tgG].health}${hOrg ? ` 올해는 특히 <b style="display:inline">${hOrg}</b>을(를) 살피십시오.` : ''}</p></div>
-      <div><b>가족 · 사람 관계</b><p>${X.SIN[r.tgZ].rel}</p></div>
+      <div><b>가족 · 사람 관계</b><p>${X.childText(X.SIN[r.tgZ].rel, Luck.childMode(sj, r.tgZ))}</p></div>
       ${r.rel.map(t => `<div><b>올해의 변화${TI('충')}</b><p>${t}</p></div>`).join('')}
     </div>
     <h3 class="rp-h">올해 행운을 부르는 것${TI('용신')}</h3>
@@ -1128,7 +1128,7 @@ function runSinsu() {
     <p class="mute">월운은 그달의 간지가 손님 사주(용신·기신, 일지와의 충·합)에 맞는지와 올해 운을 함께 보아 정했습니다.</p>
     ${copyHTML('신수 풀이 글로 복사')}</div>`;
   const txt = `【 ${y}년 ${r.ygz}년 신수 】 ${nm}\n사주 ${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')}\n올해 운 ${r.score}점 ${starTxt(r.st)} — ${r.grade}\n` +
-    (r.samjae ? `※ 삼재: ${r.samjae}\n` : '') + `\n올해 한마디: "${X.SIN[r.tgG].one}"\n${r.themeG}\n\n◆ 일·직장·사업\n${X.SIN[r.tgG].work}\n◆ 재물\n${X.SIN[r.tgZ].money}\n◆ 건강\n${X.SIN[r.tgG].health}${hOrg ? ' 특히 ' + hOrg + '을(를) 살피십시오.' : ''}\n◆ 가족·사람 관계\n${X.SIN[r.tgZ].rel}\n◆ 행운: ${X.LUCKY[sj.yong].color} / ${X.LUCKY[sj.yong].dir} / 숫자 ${X.LUCKY[sj.yong].num}\n` + (r.rel.length ? '◆ 변화\n' + r.rel.map(t => '· ' + t).join('\n') + '\n' : '') +
+    (r.samjae ? `※ 삼재: ${r.samjae}\n` : '') + `\n올해 한마디: "${X.SIN[r.tgG].one}"\n${r.themeG}\n\n◆ 일·직장·사업\n${X.SIN[r.tgG].work}\n◆ 재물\n${X.SIN[r.tgZ].money}\n◆ 건강\n${X.SIN[r.tgG].health}${hOrg ? ' 특히 ' + hOrg + '을(를) 살피십시오.' : ''}\n◆ 가족·사람 관계\n${X.childText(X.SIN[r.tgZ].rel, Luck.childMode(sj, r.tgZ))}\n◆ 행운: ${X.LUCKY[sj.yong].color} / ${X.LUCKY[sj.yong].dir} / 숫자 ${X.LUCKY[sj.yong].num}\n` + (r.rel.length ? '◆ 변화\n' + r.rel.map(t => '· ' + t).join('\n') + '\n' : '') +
     `\n◆ 달마다 보는 운\n` + r.months.map(m => `${m.n}월(${m.solar}경) ${m.gz} ${starTxt(m.st)} — ${X.SIN[m.tg].month}${m.note ? ' (' + m.note + ')' : ''}`).join('\n') + `\n\n좋은 달: ${best.join(', ')} / 조심할 달: ${worst.join(', ')}`;
   const box = $('#sinsuout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
 }
@@ -1141,15 +1141,17 @@ function runDang() {
   if (st.tmode === 'branch') hi = +$('#branch').value;
   else if (st.tmode === 'clock' && $('#bt').value) { const [h, mi] = $('#bt').value.split(':').map(Number); hi = E.branchOfMin(((h * 60 + mi - 30) % 1440 + 1440) % 1440); }
   const r = Luck.dangsaju(yz, lm, ld, hi), nm = $('#clabel').value.trim() || '손님';
+  let dsj = null; try { dsj = getSaju(); } catch (e) { dsj = null; }
+  const cm = Luck.childMode(dsj, null);
   const good = r.filter(x => x.star[2] === 2).length, bad = r.filter(x => x.star[2] === 0).length;
   const sum = good >= 3 ? '좋은 별이 많아 평생 복이 두터운 사주입니다.' : bad >= 2 ? '조심할 별이 있어 고비가 있으나, 그때를 알고 대비하면 넘길 수 있습니다.' : '좋은 때와 조심할 때가 고루 섞인 무난한 사주입니다.';
   const html = `<div class="card rp"><h2>당사주 (唐四柱)</h2>
     <p class="mute" style="margin:-4px 0 10px">${esc(nm)} · 음력 ${lu.getYear()}년 ${lu.getMonth() < 0 ? '윤' : ''}${lm}월 ${ld}일 · ${Luck.TTI[yz]}띠${hi != null ? ' · ' + E.SI[hi].k : ' · 시 모름'}</p>
-    <div class="dang">${r.map(x => `<div class="ds g${x.star[2]}"><div class="mute">${x.period[0]} · ${x.period[2]}</div><div class="seal">${x.star[1]}</div><b>${x.star[0]}</b> <span class="mute">${x.star[3]}</span><p><b style="font-size:16px">${X.DANG[x.star[1]].p[PIDX(x.period[0])]}</b></p><p>${x.star[4]}</p><p class="mute" style="margin-top:6px">어울리는 일: ${X.DANG[x.star[1]].job}</p></div>`).join('')}</div>
+    <div class="dang">${r.map(x => `<div class="ds g${x.star[2]}"><div class="mute">${x.period[0]} · ${x.period[2]}</div><div class="seal">${x.star[1]}</div><b>${x.star[0]}</b> <span class="mute">${x.star[3]}</span><p><b style="font-size:16px">${X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm)}</b></p><p>${x.star[4]}</p><p class="mute" style="margin-top:6px">어울리는 일: ${X.DANG[x.star[1]].job}</p></div>`).join('')}</div>
     <h3 class="rp-h">평생 총평</h3><p>${sum}</p>
     <p class="mute">당사주는 태어난 해의 띠에서 시작해 음력 생월·생일·생시만큼 열두 별을 짚어 나가 초년·청년·중년·말년의 별을 정합니다.</p>
     ${copyHTML('당사주 풀이 글로 복사')}</div>`;
-  const txt = `【 당사주 】 ${nm} (음력 ${lu.getYear()}.${lm}.${ld}, ${Luck.TTI[yz]}띠)\n` + r.map(x => `◆ ${x.period[0]}(${x.period[2]}) — ${x.star[0]}(${x.star[1]}) ${x.star[3]}\n    ${X.DANG[x.star[1]].p[PIDX(x.period[0])]} ${x.star[4]}`).join('\n') + `\n\n총평: ${sum}`;
+  const txt = `【 당사주 】 ${nm} (음력 ${lu.getYear()}.${lm}.${ld}, ${Luck.TTI[yz]}띠)\n` + r.map(x => `◆ ${x.period[0]}(${x.period[2]}) — ${x.star[0]}(${x.star[1]}) ${x.star[3]}\n    ${X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm)} ${x.star[4]}`).join('\n') + `\n\n총평: ${sum}`;
   const box = $('#dangout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
 }
 $('#danggo').addEventListener('click', runDang);
@@ -1233,7 +1235,7 @@ function runSaju() {
     const sc = ds.length ? Math.round(ds.reduce((a, d) => a + d.s, 0) / ds.length * 0.7 + base * 0.3) : base, st5 = Luck.stars(sc);
     const sigs = []; ds.forEach(d => d.sig.forEach(x => { if (!sigs.some(y => y.hard === x.hard)) sigs.push(x); }));
     const tail = sc >= 66 ? '전체적으로 순탄하게 풀리는 시기입니다.' : sc >= 50 ? '좋은 일과 힘든 일이 섞여 있어 노력에 따라 달라지는 시기입니다.' : '어려움과 시련이 큰 시기입니다. 무리하지 말고 버티면 그 경험이 뒤에 큰 힘이 됩니다.';
-    return { name: LN[i][0], age: LN[i][1], gz: p.gz || '？', tg: tg || '시간 모름', st: st5, g: st5 >= 4 ? 2 : st5 >= 3 ? 1 : 0, text: tg ? X.PT[tg][i] : '태어난 시간을 몰라 시주는 없지만, 대운으로 이 시기를 봅니다.', tail, ds, sigs };
+    return { name: LN[i][0], age: LN[i][1], gz: p.gz || '？', tg: tg || '시간 모름', st: st5, g: st5 >= 4 ? 2 : st5 >= 3 ? 1 : 0, text: tg ? X.childText(X.PT[tg][i], Luck.childMode(sj, tg)) : '태어난 시간을 몰라 시주는 없지만, 대운으로 이 시기를 봅니다.', tail, ds, sigs };
   });
   const one10 = tg => X.SIN[tg].one.replace(/해$/, '시기');
   const dtitle = d => d.good ? `"${one10(d.tg)}"` : `${d.tg}(${Luck.TEN[d.tg].k})의 기운이 힘들게 작용하는 시기`;

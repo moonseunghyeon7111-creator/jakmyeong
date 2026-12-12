@@ -229,8 +229,21 @@
     if (gm.length) out.push({ k: '귀문관살(鬼門關煞)', hard: `귀문관살(${gm.join(', ')})이 있어 직감과 영감이 뛰어나고 몹시 예민합니다. 신기(神氣)와 연관이 깊으며, 마음이 지치면 불면·신경 쇠약으로 나타나기 쉽습니다.`, soft: '직감과 영감이 뛰어나고 감수성이 예민한 사주입니다. 마음의 휴식을 꼭 챙기십시오.' });
     [[1, '월간', '청년기'], [3, '시간', '말년']].forEach(([i, nm, when]) => { const p = sj.pillars[i]; if (p.gz && pairIn(GANCHUNG, me, p.gz[0])) out.push({ k: `일간 충 (${nm})`, hard: `${nm} ${p.gz[0]}이(가) 일간 ${me}을(를) 정면으로 충합니다. ${when}에 삶을 뒤흔드는 큰 변화나 충격을 겪기 쉽습니다.`, soft: `${when}에 삶의 방향이 크게 바뀌는 변화가 있기 쉽습니다.` }); });
     Z.forEach((z, i) => { if (i === 2) return; const r = zrel(z, dz); if (r === '충' || r === '원진') out.push({ k: `배우자 자리 ${r}`, hard: `일지(배우자 자리) ${dz}가 ${['년지', '월지', '', '시지'][i]} ${z}와 ${r}입니다. 부부 사이에 갈등이 생기기 쉬우니 서로 이해하려는 노력이 특히 필요합니다.`, soft: '부부 사이에 서로를 이해하려는 노력이 특히 필요한 사주입니다.' }); });
+    const cw = childWeak(sj);
+    if (cw) out.push({ k: '자녀 인연이 약한 사주', hard: `자녀의 별(${sj.gender === 'f' ? '여자는 식상' : '남자는 관성'}, ${childEl(sj)})이 ${cw} 자녀 인연이 약하거나 늦은 사주입니다. 자녀 대신 제자·후배·아랫사람을 기르고 돕는 일에서 큰 보람을 찾습니다.`, soft: '아랫사람을 기르고 돕는 일에서 큰 보람을 찾는 사주입니다.' });
     return out;
   }
+  /* 자녀 인연: 여자 = 식상, 남자 = 관성 */
+  function childEl(sj) { const i = elIdx(ganEl(sj.pillars[2].gz[0])); return sj.gender === 'f' ? EL[(i + 1) % 5] : sj.gender === 'm' ? EL[(i + 3) % 5] : null; }
+  function childWeak(sj) {
+    const ce = childEl(sj); if (!ce) return null;
+    const killer = EL[(elIdx(ce) + 3) % 5];
+    if (sj.cnt[ce] === 0) return '없어';
+    if (sj.cnt[ce] <= 1 && sj.cnt[killer] >= 3) return '하나뿐인데 다른 기운에 눌려 있어';
+    return null;
+  }
+  const isChildStar = (gender, tg) => gender === 'f' ? ['식신', '상관'].includes(tg) : gender === 'm' ? ['편관', '정관'].includes(tg) : false;
+  function childMode(sj, tg) { if (!sj || !sj.gender) return 'mix'; if (childWeak(sj)) return 'none'; if (tg && !isChildStar(sj.gender, tg)) return 'none'; return 'keep'; }
   // 대운 점수 = 기본 점수 + 사건 신호 감점
   function daeunEval(sj, gz, age) {
     const kid = age != null && age < 20;
@@ -256,5 +269,5 @@
     if (ganEl(gz[0]) === sj.yong && sig.length) sig.push({ hard: `다만 천간에 용신(${sj.yong})이 들어와 시련을 이겨 낼 길도 함께 열립니다.`, soft: '어려움 속에서도 이겨 낼 길이 열립니다.' });
     return { s: Math.max(5, Math.min(96, Math.round(s))), sig };
   }
-  root.Luck = { natalSignals, daeunEval, favor, scoreGZ, ZHI_MAIN, ganEl, tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
+  root.Luck = { childWeak, childMode, isChildStar, natalSignals, daeunEval, favor, scoreGZ, ZHI_MAIN, ganEl, tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
 })(typeof window !== "undefined" ? window : globalThis);
