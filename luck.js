@@ -239,6 +239,7 @@
     const YM = { 申: '寅', 子: '寅', 辰: '寅', 寅: '申', 午: '申', 戌: '申', 巳: '亥', 酉: '亥', 丑: '亥', 亥: '巳', 卯: '巳', 未: '巳' };
     const ym = new Set([YM[sj.pillars[0].gz[1]], YM[dz]]); const ymAt = at((z, i) => ym.has(z) && i !== 2 || (i === 2 && YM[sj.pillars[0].gz[1]] === z));
     if (ymAt.length) out.push({ k: '역마살(驛馬)', hard: `역마살(${ymAt.map(i => POS[i]).join('·')})이 있어 한곳에 머물기보다 움직이며 사는 기운이 있습니다. 운전·운송·출장·무역·외근처럼 이동이 많은 일과 인연이 깊고, 이사나 해외와의 인연도 잦은 편입니다.`, soft: '움직이며 일하는 기운이 있어 이동이 많은 일과 잘 맞습니다.' });
+    if (spouseWeak(sj)) { const i = elIdx(ganEl(me)), jae = EL[(i + 2) % 5]; out.push({ k: '배우자 인연이 늦거나 약한 사주', hard: `아내의 별인 재성(${jae})이 ${sj.cnt[jae] ? '하나뿐인데 나를 누르는 기운(관살)을 키우는 데 기운을 빼앗겨' : '사주에 없어'} 배우자 인연이 늦거나 약한 사주입니다. 늦게 결혼하거나 혼자 지내는 기간이 길기 쉽고, 결혼해도 서로 기대기 어려워 각자의 몫을 지키는 관계가 편합니다. 서두르기보다 마음이 맞는 사람을 천천히 살피십시오.`, soft: '인연을 서두르기보다 천천히 살필수록 좋은 사주입니다.' }); }
     if (gwanMix(sj)) out.push({ k: '관살혼잡 (남편 인연)', hard: '남편의 별이 정관과 편관으로 섞여 있습니다(관살혼잡). 남편 인연이 한 번에 순탄하기 어렵고, 남편의 건강이나 떨어져 지냄 같은 큰 변화를 겪기 쉬운 사주입니다. 남편의 건강을 늘 살피고, 스스로 설 수 있는 힘을 길러 두면 좋습니다.', soft: '부부가 서로의 건강과 마음을 특히 잘 챙겨야 하는 사주입니다. 스스로 설 수 있는 힘을 길러 두면 좋습니다.' });
     const cb = childBond(sj), star = `자녀의 별(${sj.gender === 'f' ? '여자는 식상' : '남자는 관성'}, ${childEl(sj)})`;
     if (cb && cb.lv === 'none') out.push({ k: '자녀 인연이 약한 사주', hard: `${star}이 ${cb.why} 자녀 인연이 약한 사주입니다. 자녀를 두기 어렵거나 늦게·적게 두기 쉽고, 두더라도 떨어져 살거나 마음이 잘 통하지 않아 자녀 덕(효도·도움)을 보기 어렵습니다. 대신 제자·후배·아랫사람을 기르고 돕는 일에서 큰 보람을 찾으며, 노후는 스스로 준비해 두시면 좋습니다.`, soft: '아랫사람을 기르고 돕는 일에서 큰 보람을 찾는 사주입니다. 노후는 스스로 준비해 두시면 든든합니다.' });
@@ -251,6 +252,12 @@
     const me = sj.pillars[2].gz[0], tg = new Set();
     sj.pillars.forEach((p, i) => { if (!p.gz) return; if (i !== 2) tg.add(tenGod(me, p.gz[0])); tg.add(tenGod(me, ZHI_MAIN[ZHI.indexOf(p.gz[1])])); });
     return tg.has('정관') && tg.has('편관');
+  }
+  // 남자 배우자 인연: 아내의 별(재성)이 없거나, 하나뿐인데 관살이 셋 이상이면 늦거나 약함
+  function spouseWeak(sj) {
+    if (!sj || sj.gender !== 'm') return false;
+    const i = elIdx(ganEl(sj.pillars[2].gz[0])), jae = EL[(i + 2) % 5], gw = EL[(i + 3) % 5];
+    return sj.cnt[jae] === 0 || (sj.cnt[jae] <= 1 && sj.cnt[gw] >= 3);
   }
   /* 자녀 인연: 여자 = 식상, 남자 = 관성 */
   function childEl(sj) { const i = elIdx(ganEl(sj.pillars[2].gz[0])); return sj.gender === 'f' ? EL[(i + 1) % 5] : sj.gender === 'm' ? EL[(i + 3) % 5] : null; }
@@ -283,7 +290,7 @@
       if (r === '충') { s -= 6; sig.push({ hard: `가정 자리(일지)를 충하여 이사·이민 같은 큰 이동이나 가족과의 이별이 생기기 쉽습니다.${who.size ? ` 특히 ${[...who].join('·')}와의 인연에 큰 변화(떨어져 지냄·이별·사별)가 생기기 쉽습니다.` : ''}`, soft: '집안에 이사나 큰 변화가 있는 시기입니다.' }); }
     }
     if (!kid && r === '충') { s -= 6; sig.push({ hard: '배우자 자리를 충하여 이사·이별·부부 갈등 같은 큰 변동이 생기기 쉽습니다.', soft: '가정과 생활에 변화가 많은 시기입니다.' }); }
-    if (r === '원진') { s -= 6; sig.push(kid ? { hard: '일지(가정 자리)와 원진이라 부모님이나 가족과 서운함이 쌓이고, 마음 둘 곳을 찾아 외로움을 타기 쉽습니다.', soft: '가족과 마음을 많이 나누어야 하는 시기입니다.' } : { hard: '배우자 자리와 원진이라 부부 사이에 이유 모를 서운함과 갈등이 쌓이기 쉽습니다.', soft: '가까운 사이일수록 대화를 자주 나누어야 할 시기입니다.' }); }
+    if (r === '원진') { s -= 6; sig.push(kid ? { hard: '일지(가정 자리)와 원진이라 부모님이나 가족과 서운함이 쌓이고, 마음 둘 곳을 찾아 외로움을 타기 쉽습니다.', soft: '가족과 마음을 많이 나누어야 하는 시기입니다.' } : { hard: (spouseWeak(sj) ? '배우자 자리와 원진이라 이성·배우자와의 관계에 이유 모를 서운함과 엇갈림이 쌓이기 쉽습니다.' : '배우자 자리와 원진이라 부부 사이에 이유 모를 서운함과 갈등이 쌓이기 쉽습니다.') + '', soft: '가까운 사이일수록 대화를 자주 나누어야 할 시기입니다.' }); }
     if (!kid) {
       const meI = elIdx(meEl), jaeEl = EL[(meI + 2) % 5], tgS = tenGod(me, gz[0]);
       const hy = zhyung(gz[1], dz);
@@ -309,5 +316,5 @@
     for (let i = sig.length - 1; i >= 0; i--) if (sig[i].bad && s >= 55) sig.splice(i, 1); // 큰 사건 신호가 겹치면 좋은 기운이어도 힘든 시기로 봅니다
     return { s: Math.max(5, Math.min(96, Math.round(s))), sig };
   }
-  root.Luck = { childBond, childWeak, childMode, isChildStar, natalSignals, daeunEval, favor, scoreGZ, ZHI_MAIN, ganEl, tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
+  root.Luck = { spouseWeak, childBond, childWeak, childMode, isChildStar, natalSignals, daeunEval, favor, scoreGZ, ZHI_MAIN, ganEl, tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
 })(typeof window !== "undefined" ? window : globalThis);

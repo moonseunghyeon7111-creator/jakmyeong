@@ -159,5 +159,14 @@
   // mode: 'keep' 그대로, 'none' 자녀 언급 없이, 'mix' 자녀나 아랫사람, 'deok' 자녀는 있으나 덕이 약함
   const childText = (t, mode) => { if (mode === 'keep' || !CHILD_ALT[t]) return t; return CHILD_ALT[t][mode === 'none' ? 0 : mode === 'deok' ? 2 : 1]; };
   function qcat(q) { if (!q) return null; const c = QCAT.find(x => x.w.some(w => q.includes(w))); return c ? c.k : null; }
-  root.EX = { childText, PT, DAY, MUCH, LACK, STRENGTH, LUCKY, ORGAN, TERM, SIN, GUNG, DANG, QCAT, MQ, REL_IDX, PERIOD_TXT, qcat };
+  // 남자 배우자 인연이 약할 때 결혼을 당연하게 여기는 문장 바꾸기
+  const SPOUSE_ALT = {
+    '가정이 안정되고 배우자 덕이 있습니다. 남성은 좋은 인연을 만날 수 있습니다.': '살림이 안정되고 재물이 모입니다. 인연이 닿아도 서두르지 말고 천천히 살피는 것이 좋습니다.',
+    '배우자 덕이 있고 살림이 안정됩니다.': '살림을 스스로 꾸려 안정됩니다.',
+    '배우자가 믿음직하고 가정에 질서가 있습니다.': '생활에 질서가 있고 맡은 자리를 굳게 지킵니다.',
+    '배우자에게 말을 조심해야 하며, 재능을 살린 일로 이름을 얻습니다.': '가까운 사람에게 말을 조심해야 하며, 재능을 살린 일로 이름을 얻습니다.',
+    '배우자와 친구 같은 동등한 관계이며, 스스로 일을 꾸려 갑니다.': '친구·동료와 동등하게 어울리며, 스스로 일을 꾸려 갑니다.'
+  };
+  const spouseText = (t, weak) => weak && SPOUSE_ALT[t] ? SPOUSE_ALT[t] : t;
+  root.EX = { spouseText, childText, PT, DAY, MUCH, LACK, STRENGTH, LUCKY, ORGAN, TERM, SIN, GUNG, DANG, QCAT, MQ, REL_IDX, PERIOD_TXT, qcat };
 })(typeof window !== 'undefined' ? window : globalThis);
