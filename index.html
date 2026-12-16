@@ -102,7 +102,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .daily .dtog::after{content:' ▼ 열기';font-size:13px;color:var(--acc)}.daily details[open] .dtog::after{content:' ▲ 닫기'}
 .daily h2{font-size:19px;margin:0 0 4px}.daily .dg{font:900 30px "Noto Serif KR",serif;margin:2px 0}
 .ijnote{margin:6px 0;padding:8px 10px;border-radius:10px;background:light-dark(#fdecea,#3a2020)}.ijnote.good{background:light-dark(#e8f5ec,#1d2e24)}
-.wk{width:100%;border-collapse:collapse;margin-top:8px}.wk td,.wk th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center;font-size:15px}.wk tr.today{font-weight:900}.wk td.l{text-align:left}
+.wk{width:100%;border-collapse:collapse;margin-top:8px}.wk td,.wk th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center;font-size:15px}.wk td:not(.l),.wk th:not(.l){white-space:nowrap}.wk td.stars{font-size:13px;letter-spacing:-1px}.wk td,.wk th{padding:8px 3px}.wk tr.today{font-weight:900}.wk tr.wkr{cursor:pointer}.wk tr.wkr:active{background:var(--soft,rgb(127 127 127 / .12))}.wk tr.open{background:light-dark(#fff8e6,#2a2414)}.wkarr{font-size:11px;color:var(--acc)}.wk tr.open .wkarr{display:inline-block;transform:rotate(180deg)}.wk tr.wkd td{padding:6px 8px 14px;background:light-dark(#fffdf6,#221e14)}.wk tr.wkd .dg{font-size:22px}.wk td.l{text-align:left}
 .ijrow{display:grid;grid-template-columns:64px 1fr;gap:6px;margin:4px 0}.ijrow b{color:var(--acc)}
 .savemode #dailycard,.savemode #tabs,.savemode #sajucard,.savemode footer,.savemode #incard{display:none!important}
 .svtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
@@ -253,7 +253,7 @@ details.more[open]>summary{border-bottom:0}
   </div>
   <div id="pick"></div>
 
-  <details style="margin-top:10px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">감명 기준 설정</summary>
+  <details id="gamset" style="margin-top:10px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">감명 기준 설정</summary>
     <label class="f">발음오행 기준</label>
     <div class="seg" id="std"><button type="button" data-v="haerye" aria-pressed="true">훈민정음 해례본</button><button type="button" data-v="unhae" aria-pressed="false">운해본</button></div>
     <p class="mute">해례본: ㅇ·ㅎ=수(水), ㅁ·ㅂ·ㅍ=토(土) / 운해본: ㅇ·ㅎ=토(土), ㅁ·ㅂ·ㅍ=수(水)</p>
@@ -861,6 +861,7 @@ function setMode(m) {
   const grp = GROUP[m]; if (grp) st.lastIn[grp] = m;
   $('#tabs').querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
   $('#svbtn').setAttribute('aria-pressed', m === 'save'); document.body.classList.toggle('savemode', m === 'save');
+  $('#gamset').hidden = m !== 'gam';
   $('#sajucard').hidden = m === 'save';
   $('#h-in').textContent = { gam: '감명할 이름', jak: '작명 조건', eng: '영어 이름' }[m] || ''; $('#h-in').hidden = !$('#h-in').textContent;
   $('#tabs').querySelectorAll('button[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === grp));
@@ -1248,9 +1249,9 @@ function ijCard(sj, x, big) {
     ${x.hours.length ? `<div class="ijrow"><b>좋은 때</b><span>${x.hours.join(', ')}</span></div>` : ''}
     <div class="ijrow"><b>행운색</b><span>${X.LUCKY[sj.yong].color}</span></div>`;
 }
-function weekTable(w) {
+function weekTable(w, sj) {
   const best = [...w].sort((a, b) => b.s - a.s)[0], worst = [...w].sort((a, b) => a.s - b.s)[0];
-  return `<table class="wk"><tr><th>날짜</th><th>일진</th><th>운</th><th class="l">한마디</th></tr>${w.map((x, i) => `<tr class="${i ? '' : 'today'}"><td>${x.m}/${x.d}(${x.wd})</td><td>${x.gz}</td><td class="stars">${starTxt(x.st)}</td><td class="l">${X.IJ[x.tg].one}${x.notes.some(n => n.bad) ? ' ⚠️' : ''}</td></tr>`).join('')}</table>
+  return `<table class="wk"><tr><th>날짜</th><th>일진</th><th>운</th><th class="l">한마디</th></tr>${w.map((x, i) => `<tr class="wkr ${i ? '' : 'today'}" data-i="${i}" role="button" tabindex="0" aria-expanded="false"><td>${x.m}/${x.d}(${x.wd}) <span class="wkarr">▼</span></td><td>${x.gz}</td><td class="stars">${starTxt(x.st)}</td><td class="l">${X.IJ[x.tg].one}${x.notes.some(n => n.bad) ? ' ⚠️' : ''}</td></tr><tr class="wkd" hidden><td colspan="4" class="l">${ijCard(sj, x, true)}</td></tr>`).join('')}</table><p class="mute" style="margin:6px 0 0;font-size:14px">👆 날짜를 누르면 그날 일진이 펼쳐지고, 다시 누르면 접힙니다.</p>
     <p style="margin:8px 0 0">👍 <b>가장 좋은 날:</b> ${best.m}/${best.d}(${best.wd}) — ${X.IJ[best.tg].one}<br>⚠️ <b>조심할 날:</b> ${worst.m}/${worst.d}(${worst.wd}) — ${(worst.notes.find(n => n.bad) || {}).t || X.IJ[worst.tg].one}</p>`;
 }
 function runIljin() {
@@ -1270,9 +1271,11 @@ function runIljin() {
   const html = `<div class="card rp"><h2>오늘의 일진</h2><p class="mute" style="margin:0">${esc(nm)} · ${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')}</p>${ijCard(sj, w[0], true)}
     <div class="row" style="margin-top:10px"><button class="btn" type="button" id="pinbtn">${pinned ? '✅ 매일 보는 사주로 지정됨 (해제하기)' : '📌 매일 아침 볼 사주로 지정'}</button></div>
     <p class="mute" style="margin:6px 0 0">지정하면 앱을 열 때마다 맨 위에 오늘 일진이 바로 나옵니다.</p></div>
-    <div class="card rp"><h2>한 주 운세 (${w[0].m}/${w[0].d} ~ ${w[6].m}/${w[6].d})</h2>${weekTable(w)}${copyHTML('일진·한 주 운세 글로 복사')}</div>`;
+    <div class="card rp"><h2>한 주 운세 (${w[0].m}/${w[0].d} ~ ${w[6].m}/${w[6].d})</h2>${weekTable(w, sj)}${copyHTML('일진·한 주 운세 글로 복사')}</div>`;
   const txt = `【 일진 · 한 주 운세 】 ${nm}\n${w[0].m}월 ${w[0].d}일(${w[0].wd}) ${w[0].gz}일 — "${X.IJ[w[0].tg].one}"\n` + w[0].notes.map(n => `· ${n.t}: ${n.d}`).join('\n') + `\n한마디: ${X.IJ[w[0].tg].tip}\n\n◆ 한 주\n` + w.map(x => `${x.m}/${x.d}(${x.wd}) ${x.gz} ${'★'.repeat(x.st)} ${X.IJ[x.tg].one}`).join('\n');
-  const box = $('#iljinout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+  const box = $('#iljinout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt);
+  const tog = tr => { const d = tr.nextElementSibling, open = d.hidden; d.hidden = !open; tr.setAttribute('aria-expanded', open); tr.classList.toggle('open', open); };
+  box.querySelectorAll('tr.wkr').forEach(tr => { tr.addEventListener('click', () => tog(tr)); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(tr); } }); }); setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
   $('#pinbtn').addEventListener('click', () => {
     if (pinned) localStorage.removeItem('sodo-daily'); else localStorage.setItem('sodo-daily', JSON.stringify({ name: nm, id: st.curId || null, snap: cur }));
     showDaily(); runIljin();
