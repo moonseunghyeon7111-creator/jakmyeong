@@ -97,6 +97,9 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .gseg button[aria-pressed=true] .gic{box-shadow:0 0 0 2px #fff}
 .agehint{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft,rgb(127 127 127 / .1));font-weight:700;font-size:16px}
 .daily{border:2px solid light-dark(#b07d12,#e0b24a);background:light-dark(#fff8e6,#2a2414)}
+.daily{padding:10px 14px}.daily summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;min-height:44px;font-weight:800;font-size:17px}
+.daily summary::-webkit-details-marker{display:none}.daily .dsum{font-weight:700;font-size:15px;color:var(--mute)}
+.daily .dtog::after{content:' ▼ 열기';font-size:13px;color:var(--acc)}.daily details[open] .dtog::after{content:' ▲ 닫기'}
 .daily h2{font-size:19px;margin:0 0 4px}.daily .dg{font:900 30px "Noto Serif KR",serif;margin:2px 0}
 .ijnote{margin:6px 0;padding:8px 10px;border-radius:10px;background:light-dark(#fdecea,#3a2020)}.ijnote.good{background:light-dark(#e8f5ec,#1d2e24)}
 .wk{width:100%;border-collapse:collapse;margin-top:8px}.wk td,.wk th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center;font-size:15px}.wk tr.today{font-weight:900}.wk td.l{text-align:left}
@@ -1245,7 +1248,7 @@ function showDaily() {
   let sj = null; try { sj = snapSaju(dl.snap); } catch (e) { sj = null; }
   if (!sj) { box.hidden = true; return; }
   const [y, m, d] = todayYmd(), x = Luck.iljin(sj, window, y, m, d);
-  box.innerHTML = `<h2>☀️ 오늘의 일진 · ${esc(dl.name)}</h2>${ijCard(sj, x, false)}<div class="row" style="margin-top:8px"><button class="btn" type="button" id="dailymore">자세히 · 한 주 운세 보기</button></div>`;
+  box.innerHTML = `<details id="dailydt"><summary><span>☀️ 오늘의 일진 · ${esc(dl.name)}</span><span class="dsum">${x.m}/${x.d}(${x.wd}) ${x.gz} <span class="stars">${'★'.repeat(x.st)}</span><span class="dtog"></span></span></summary>${ijCard(sj, x, false)}<div class="row" style="margin-top:8px"><button class="btn" type="button" id="dailymore">자세히 · 한 주 운세 보기</button></div></details>`;
   box.hidden = false;
   $('#dailymore').addEventListener('click', () => { loadClient({ ...dl.snap, label: dl.name, id: dl.id }, 'iljin'); $('#ijdate').value = ymdStr(todayYmd()); runIljin(); });
 }
