@@ -102,6 +102,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .daily .dtog::after{content:' ▼ 열기';font-size:13px;color:var(--acc)}.daily details[open] .dtog::after{content:' ▲ 닫기'}
 .daily h2{font-size:19px;margin:0 0 4px}.daily .dg{font:900 30px "Noto Serif KR",serif;margin:2px 0}
 .ijnote{margin:6px 0;padding:8px 10px;border-radius:10px;background:light-dark(#fdecea,#3a2020)}.ijnote.good{background:light-dark(#e8f5ec,#1d2e24)}
+.wksum{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:light-dark(#eef4fb,#1a2430);line-height:1.6}.wksum p{margin:6px 0 0}
 .wk{width:100%;border-collapse:collapse;margin-top:8px}.wk td,.wk th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center;font-size:15px}.wk td:not(.l),.wk th:not(.l){white-space:nowrap}.wk td.stars{font-size:13px;letter-spacing:-1px}.wk td,.wk th{padding:8px 3px}.wk tr.today{font-weight:900}.wk tr.wkr{cursor:pointer}.wk tr.wkr:active{background:var(--soft,rgb(127 127 127 / .12))}.wk tr.open{background:light-dark(#fff8e6,#2a2414)}.wkarr{font-size:11px;color:var(--acc)}.wk tr.open .wkarr{display:inline-block;transform:rotate(180deg)}.wk tr.wkd td{padding:6px 8px 14px;background:light-dark(#fffdf6,#221e14)}.wk tr.wkd .dg{font-size:22px}.wk td.l{text-align:left}
 .ijrow{display:grid;grid-template-columns:64px 1fr;gap:6px;margin:4px 0}.ijrow b{color:var(--acc)}
 .savemode #dailycard,.savemode #tabs,.savemode #sajucard,.savemode footer,.savemode #incard{display:none!important}
@@ -1249,6 +1250,22 @@ function ijCard(sj, x, big) {
     ${x.hours.length ? `<div class="ijrow"><b>좋은 때</b><span>${x.hours.join(', ')}</span></div>` : ''}
     <div class="ijrow"><b>행운색</b><span>${X.LUCKY[sj.yong].color}</span></div>`;
 }
+// 한 주 총평
+const WKTH = { 비겁: ['나와 같은 기운(비겁)', '경쟁과 지출이 늘기 쉬운 주입니다. 돈 거래·보증은 피하고 내 몫을 잘 지키십시오.'], 식상: ['재주와 표현의 기운(식상)', '말과 솜씨가 빛나는 주입니다. 다만 말실수와 과식·과로를 조심하십시오.'], 재성: ['재물의 기운(재성)', '돈과 일이 활발히 도는 주입니다. 발로 뛰면 성과가 나지만 큰 욕심은 금물입니다.'], 관성: ['책임과 압박의 기운(관성)', '일과 책임이 몰리는 주입니다. 규칙을 지키고 운전·안전에 마음을 쓰십시오.'], 인성: ['도움과 공부의 기운(인성)', '윗사람의 도움과 문서운이 있는 주입니다. 배우고 정리하기에 좋습니다.'] };
+const TGG = t => ({ 비견: '비겁', 겁재: '비겁', 식신: '식상', 상관: '식상', 편재: '재성', 정재: '재성', 편관: '관성', 정관: '관성', 편인: '인성', 정인: '인성' })[t];
+function weekSum(w) {
+  const avg = w.reduce((a, x) => a + x.s, 0) / w.length, st = Luck.stars(avg);
+  const cnt = {}; w.forEach(x => cnt[TGG(x.tg)] = (cnt[TGG(x.tg)] || 0) + 1); const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+  const bad = w.filter(x => x.st <= 2 || x.notes.some(n => n.bad && /충|형|삼형/.test(n.t))), good = w.filter(x => x.st >= 4 && !bad.includes(x));
+  const f = w.slice(0, 3).reduce((a, x) => a + x.s, 0) / 3, b = w.slice(4).reduce((a, x) => a + x.s, 0) / 3;
+  const md = x => `${x.m}/${x.d}(${x.wd})`;
+  const tone = st >= 4 ? '전체적으로 기운이 나를 돕는 좋은 한 주입니다.' : st >= 3 ? '좋은 날과 조심할 날이 섞인 무난한 한 주입니다.' : '전체적으로 기운이 무거운 한 주라, 무리하지 말고 조심스럽게 지내는 것이 좋습니다.';
+  const flow = b - f >= 12 ? ' 주 초반은 답답해도 뒤로 갈수록 풀립니다.' : f - b >= 12 ? ' 주 초반이 좋고 뒤로 갈수록 기운이 꺾이니, 중요한 일은 앞당겨 하십시오.' : '';
+  const lines = [tone + flow, `이번 주는 ${WKTH[top][0]}이 가장 많아, ${WKTH[top][1]}`];
+  lines.push(good.length ? `👍 좋은 날 ${good.length}일: ${good.map(md).join(', ')} — 중요한 약속·계약·결정은 이날에 잡으십시오.` : '👍 특별히 좋은 날은 없으니 큰일은 다음 주로 미루는 것도 방법입니다.');
+  if (bad.length) lines.push(`⚠️ 조심할 날 ${bad.length}일: ${bad.map(md).join(', ')} — 이날은 큰 결정을 피하고 말과 안전을 조심하십시오.`);
+  return { st, lines };
+}
 function weekTable(w, sj) {
   const best = [...w].sort((a, b) => b.s - a.s)[0], worst = [...w].sort((a, b) => a.s - b.s)[0];
   return `<table class="wk"><tr><th>날짜</th><th>일진</th><th>운</th><th class="l">한마디</th></tr>${w.map((x, i) => `<tr class="wkr ${i ? '' : 'today'}" data-i="${i}" role="button" tabindex="0" aria-expanded="false"><td>${x.m}/${x.d}(${x.wd}) <span class="wkarr">▼</span></td><td>${x.gz}</td><td class="stars">${starTxt(x.st)}</td><td class="l">${X.IJ[x.tg].one}${x.notes.some(n => n.bad) ? ' ⚠️' : ''}</td></tr><tr class="wkd" hidden><td colspan="4" class="l">${ijCard(sj, x, true)}</td></tr>`).join('')}</table><p class="mute" style="margin:6px 0 0;font-size:14px">👆 날짜를 누르면 그날 일진이 펼쳐지고, 다시 누르면 접힙니다.</p>
@@ -1266,13 +1283,13 @@ function runIljin() {
   let sj; try { sj = getSaju(); } catch (m) { say(m + ' 위 1번 손님 사주 정보를 채운 뒤 일진 보기를 눌러 주십시오.'); return; }
   if (!sj) { say('위 1번 손님 사주 정보에 생년월일과 성별을 먼저 넣어 주십시오.'); return; }
   const [y, m, d] = ($('#ijdate').value || ymdStr(todayYmd())).split('-').map(Number);
-  const w = Luck.week(sj, window, y, m, d), nm = $('#clabel').value.trim() || '손님';
+  const w = Luck.week(sj, window, y, m, d), nm = $('#clabel').value.trim() || '손님', ws = weekSum(w);
   const cur = clientSnap(), dl = getDaily(), pinned = dl && JSON.stringify(dl.snap) === JSON.stringify(cur);
   const html = `<div class="card rp"><h2>오늘의 일진</h2><p class="mute" style="margin:0">${esc(nm)} · ${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')}</p>${ijCard(sj, w[0], true)}
     <div class="row" style="margin-top:10px"><button class="btn" type="button" id="pinbtn">${pinned ? '✅ 매일 보는 사주로 지정됨 (해제하기)' : '📌 매일 아침 볼 사주로 지정'}</button></div>
     <p class="mute" style="margin:6px 0 0">지정하면 앱을 열 때마다 맨 위에 오늘 일진이 바로 나옵니다.</p></div>
-    <div class="card rp"><h2>한 주 운세 (${w[0].m}/${w[0].d} ~ ${w[6].m}/${w[6].d})</h2>${weekTable(w, sj)}${copyHTML('일진·한 주 운세 글로 복사')}</div>`;
-  const txt = `【 일진 · 한 주 운세 】 ${nm}\n${w[0].m}월 ${w[0].d}일(${w[0].wd}) ${w[0].gz}일 — "${X.IJ[w[0].tg].one}"\n` + w[0].notes.map(n => `· ${n.t}: ${n.d}`).join('\n') + `\n한마디: ${X.IJ[w[0].tg].tip}\n\n◆ 한 주\n` + w.map(x => `${x.m}/${x.d}(${x.wd}) ${x.gz} ${'★'.repeat(x.st)} ${X.IJ[x.tg].one}`).join('\n');
+    <div class="card rp"><h2>한 주 운세 (${w[0].m}/${w[0].d} ~ ${w[6].m}/${w[6].d})</h2><div class="wksum"><b>한 주 총평 <span class="stars">${starTxt(ws.st)}</span></b>${ws.lines.map(l => `<p>${l}</p>`).join('')}</div>${weekTable(w, sj)}${copyHTML('일진·한 주 운세 글로 복사')}</div>`;
+  const txt = `【 일진 · 한 주 운세 】 ${nm}\n${w[0].m}월 ${w[0].d}일(${w[0].wd}) ${w[0].gz}일 — "${X.IJ[w[0].tg].one}"\n` + w[0].notes.map(n => `· ${n.t}: ${n.d}`).join('\n') + `\n한마디: ${X.IJ[w[0].tg].tip}\n\n◆ 한 주 총평 ${'★'.repeat(ws.st)}\n${ws.lines.join('\n')}\n\n◆ 한 주\n` + w.map(x => `${x.m}/${x.d}(${x.wd}) ${x.gz} ${'★'.repeat(x.st)} ${X.IJ[x.tg].one}`).join('\n');
   const box = $('#iljinout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt);
   const tog = tr => { const d = tr.nextElementSibling, open = d.hidden; d.hidden = !open; tr.setAttribute('aria-expanded', open); tr.classList.toggle('open', open); };
   box.querySelectorAll('tr.wkr').forEach(tr => { tr.addEventListener('click', () => tog(tr)); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(tr); } }); }); setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
