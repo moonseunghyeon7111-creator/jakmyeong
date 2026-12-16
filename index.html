@@ -104,6 +104,8 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .ijnote{margin:6px 0;padding:8px 10px;border-radius:10px;background:light-dark(#fdecea,#3a2020)}.ijnote.good{background:light-dark(#e8f5ec,#1d2e24)}
 .wk{width:100%;border-collapse:collapse;margin-top:8px}.wk td,.wk th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center;font-size:15px}.wk tr.today{font-weight:900}.wk td.l{text-align:left}
 .ijrow{display:grid;grid-template-columns:64px 1fr;gap:6px;margin:4px 0}.ijrow b{color:var(--acc)}
+.savemode #dailycard,.savemode #tabs,.savemode #sajucard,.savemode footer,.savemode #incard{display:none!important}
+.svtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .subhint{margin:0 0 8px;color:var(--mute);font-size:14px}
 .tabs .grp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .gb{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;text-align:center;min-height:118px;padding:10px 6px;border-radius:16px;border:2px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
@@ -399,7 +401,7 @@ details.more[open]>summary{border-bottom:0}
 </style>
 <section class="card" id="jakout" hidden aria-live="polite"></section>
 <section class="card" id="savelist" hidden>
-  <h2>저장 목록</h2>
+  <div class="svtop"><h2 style="margin:0">錄 저장 목록</h2><button class="ghost" type="button" id="svback">← 처음 화면</button></div>
   <input id="svq" placeholder="손님 이름·메모로 찾기" autocomplete="off" aria-label="저장한 손님 찾기">
   <p class="mute" id="svcount" style="margin:8px 0"></p>
   <div class="svl" id="svl"></div>
@@ -849,7 +851,7 @@ function setMode(m) {
   st.mode = m;
   const grp = GROUP[m]; if (grp) st.lastIn[grp] = m;
   $('#tabs').querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
-  $('#svbtn').setAttribute('aria-pressed', m === 'save');
+  $('#svbtn').setAttribute('aria-pressed', m === 'save'); document.body.classList.toggle('savemode', m === 'save');
   $('#sajucard').hidden = m === 'save';
   $('#h-in').textContent = { gam: '감명할 이름', jak: '작명 조건', eng: '영어 이름' }[m] || ''; $('#h-in').hidden = !$('#h-in').textContent;
   $('#tabs').querySelectorAll('button[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === grp));
@@ -1419,12 +1421,13 @@ drawMcat();
 $('#mcat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.mcat = st.mcat === b.dataset.c ? null : b.dataset.c; drawMcat(); });
 $('#mq').addEventListener('input', () => { const c = X.qcat($('#mq').value); if (c && c !== st.mcat) { st.mcat = c; drawMcat(); } });
 
-$('#svbtn').addEventListener('click', () => setMode('save'));
+$('#svbtn').addEventListener('click', () => { setMode('save'); window.scrollTo({ top: 0 }); });
+$('#svback').addEventListener('click', () => { showGroup(null); window.scrollTo({ top: 0 }); });
 function showGroup(g) {
   st.mode = null;
   $('#tabs').querySelectorAll('button[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === g));
   $('#tabs').querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', 'false'));
-  $('#svbtn').setAttribute('aria-pressed', 'false');
+  $('#svbtn').setAttribute('aria-pressed', 'false'); document.body.classList.remove('savemode');
   $('#sajucard').hidden = false; $('#sub-name').hidden = g !== 'name'; $('#sub-luck').hidden = g !== 'luck';
   $('#tabs').querySelector('.steph').hidden = false;
   ['#incard', '#savelist', '#maecard', '#iljinout', '#out', '#jakout', '#gungout', '#sajuout', '#sinsuout', '#dangout', '#maeout', '#englist', '#engout'].forEach(id => { $(id).hidden = true; });
