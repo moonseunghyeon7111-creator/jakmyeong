@@ -1226,7 +1226,13 @@ function weekTable(w) {
 }
 function runIljin() {
   $('#err').textContent = '';
-  const box0 = $('#iljinout'), say = m => { box0.innerHTML = `<div class="card rp"><div class="warn">${esc(m)}</div></div>`; box0.hidden = false; box0.scrollIntoView({ behavior: 'smooth' }); };
+  const box0 = $('#iljinout'), say = m => { box0.innerHTML = `<div class="card rp"><div class="warn">${esc(m)}</div></div>`; box0.hidden = false; setTimeout(() => box0.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); };
+  if (($('#by').value && $('#bm').value && $('#bd').value) && !st.gender) {
+    box0.innerHTML = `<div class="card rp"><div class="warn">${esc($('#clabel').value.trim() || '이 손님')}의 성별이 저장되어 있지 않습니다. 성별을 골라 주시면 바로 일진이 나오고, 저장 목록에도 기억됩니다.<div class="row" style="margin-top:8px"><button class="btn" type="button" data-ig="m">♂ 남자</button><button class="btn" type="button" data-ig="f">♀ 여자</button></div></div></div>`;
+    box0.hidden = false; setTimeout(() => box0.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+    box0.querySelectorAll('[data-ig]').forEach(b => b.addEventListener('click', () => { $(`#gender button[data-v="${b.dataset.ig}"]`).click(); runIljin(); }));
+    return;
+  }
   let sj; try { sj = getSaju(); } catch (m) { say(m + ' 위 1번 손님 사주 정보를 채운 뒤 일진 보기를 눌러 주십시오.'); return; }
   if (!sj) { say('위 1번 손님 사주 정보에 생년월일과 성별을 먼저 넣어 주십시오.'); return; }
   const [y, m, d] = ($('#ijdate').value || ymdStr(todayYmd())).split('-').map(Number);
@@ -1237,7 +1243,7 @@ function runIljin() {
     <p class="mute" style="margin:6px 0 0">지정하면 앱을 열 때마다 맨 위에 오늘 일진이 바로 나옵니다.</p></div>
     <div class="card rp"><h2>한 주 운세 (${w[0].m}/${w[0].d} ~ ${w[6].m}/${w[6].d})</h2>${weekTable(w)}${copyHTML('일진·한 주 운세 글로 복사')}</div>`;
   const txt = `【 일진 · 한 주 운세 】 ${nm}\n${w[0].m}월 ${w[0].d}일(${w[0].wd}) ${w[0].gz}일 — "${X.IJ[w[0].tg].one}"\n` + w[0].notes.map(n => `· ${n.t}: ${n.d}`).join('\n') + `\n한마디: ${X.IJ[w[0].tg].tip}\n\n◆ 한 주\n` + w.map(x => `${x.m}/${x.d}(${x.wd}) ${x.gz} ${'★'.repeat(x.st)} ${X.IJ[x.tg].one}`).join('\n');
-  const box = $('#iljinout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
+  const box = $('#iljinout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
   $('#pinbtn').addEventListener('click', () => {
     if (pinned) localStorage.removeItem('sodo-daily'); else localStorage.setItem('sodo-daily', JSON.stringify({ name: nm, id: st.curId || null, snap: cur }));
     showDaily(); runIljin();
