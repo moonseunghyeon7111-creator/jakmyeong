@@ -1219,8 +1219,9 @@ function weekTable(w) {
 }
 function runIljin() {
   $('#err').textContent = '';
-  let sj; try { sj = getSaju(); } catch (m) { $('#err').textContent = m; return; }
-  if (!sj) { $('#err').textContent = '생년월일을 먼저 넣어 주세요.'; return; }
+  const box0 = $('#iljinout'), say = m => { box0.innerHTML = `<div class="card rp"><div class="warn">${esc(m)}</div></div>`; box0.hidden = false; box0.scrollIntoView({ behavior: 'smooth' }); };
+  let sj; try { sj = getSaju(); } catch (m) { say(m + ' 위 1번 손님 사주 정보를 채운 뒤 일진 보기를 눌러 주십시오.'); return; }
+  if (!sj) { say('위 1번 손님 사주 정보에 생년월일과 성별을 먼저 넣어 주십시오.'); return; }
   const [y, m, d] = ($('#ijdate').value || ymdStr(todayYmd())).split('-').map(Number);
   const w = Luck.week(sj, window, y, m, d), nm = $('#clabel').value.trim() || '손님';
   const cur = clientSnap(), dl = getDaily(), pinned = dl && JSON.stringify(dl.snap) === JSON.stringify(cur);
@@ -1416,7 +1417,7 @@ function showGroup(g) {
   $('#tabs').querySelector('.steph').hidden = false;
   ['#incard', '#savelist', '#maecard', '#iljinout', '#out', '#jakout', '#gungout', '#sajuout', '#sinsuout', '#dangout', '#maeout', '#englist', '#engout'].forEach(id => { $(id).hidden = true; });
 }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) showGroup(b.dataset.g); else { setMode(b.dataset.v); const t = $('#incard').hidden ? $('#maecard') : $('#incard'); if (!t.hidden) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) showGroup(b.dataset.g); else { setMode(b.dataset.v); if (b.dataset.v === 'iljin') { runIljin(); return; } const t = $('#incard').hidden ? $('#maecard') : $('#incard'); if (!t.hidden) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
 showGroup(null);
 try { showDaily(); } catch (e) {}
 document.addEventListener('visibilitychange', () => { if (!document.hidden) try { showDaily(); } catch (e) {} });
