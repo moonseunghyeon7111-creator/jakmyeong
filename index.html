@@ -96,6 +96,11 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .gic.gm{background:#2f6fb3}.gic.gf2{background:#c2417a}
 .gseg button[aria-pressed=true] .gic{box-shadow:0 0 0 2px #fff}
 .agehint{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft,rgb(127 127 127 / .1));font-weight:700;font-size:16px}
+.daily{border:2px solid light-dark(#b07d12,#e0b24a);background:light-dark(#fff8e6,#2a2414)}
+.daily h2{font-size:19px;margin:0 0 4px}.daily .dg{font:900 30px "Noto Serif KR",serif;margin:2px 0}
+.ijnote{margin:6px 0;padding:8px 10px;border-radius:10px;background:light-dark(#fdecea,#3a2020)}.ijnote.good{background:light-dark(#e8f5ec,#1d2e24)}
+.wk{width:100%;border-collapse:collapse;margin-top:8px}.wk td,.wk th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center;font-size:15px}.wk tr.today{font-weight:900}.wk td.l{text-align:left}
+.ijrow{display:grid;grid-template-columns:64px 1fr;gap:6px;margin:4px 0}.ijrow b{color:var(--acc)}
 .subhint{margin:0 0 8px;color:var(--mute);font-size:14px}
 .tabs .grp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gb{display:flex;align-items:center;gap:10px;text-align:left;min-height:76px;padding:10px 12px;border-radius:16px;border:2px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
@@ -196,6 +201,7 @@ details.more[open]>summary{border-bottom:0}
 .dolc button[aria-pressed=true]{border:2px solid var(--acc)}
 </style>
 <div class="toolbar"><button type="button" class="svb" id="svbtn" data-v="save" aria-pressed="false"><span aria-hidden="true">📂</span> 저장 목록</button></div>
+<section class="card daily" id="dailycard" hidden aria-live="polite"></section>
 <section class="card cin" id="sajucard" aria-labelledby="h-sj">
   <h2 id="h-sj"><span class="stepn">1</span> 손님 사주 정보</h2>
   <label class="f" style="margin-top:0">생년월일 (사주)</label>
@@ -224,9 +230,9 @@ details.more[open]>summary{border-bottom:0}
 </section>
 <div class="tabs" id="tabs" role="navigation" aria-label="기능 선택">
   <h2 class="steph"><span class="stepn">2</span> 무엇을 볼까요?</h2>
-  <div class="grp"><button type="button" class="gb gname" data-g="name" aria-pressed="false"><span class="gi" aria-hidden="true">名</span><span><b>이름</b><small>작명 · 감명 · 영어이름</small></span></button><button type="button" class="gb gluck" data-g="luck" aria-pressed="false"><span class="gi" aria-hidden="true">運</span><span><b>운세</b><small>사주 · 궁합 · 한해 신수 · 당사주 · 매화</small></span></button></div>
+  <div class="grp"><button type="button" class="gb gname" data-g="name" aria-pressed="false"><span class="gi" aria-hidden="true">名</span><span><b>이름</b><small>작명 · 감명 · 영어이름</small></span></button><button type="button" class="gb gluck" data-g="luck" aria-pressed="false"><span class="gi" aria-hidden="true">運</span><span><b>운세</b><small>사주 · 일진 · 궁합 · 한해 신수 · 당사주 · 매화</small></span></button></div>
   <div class="sub sname" id="sub-name" hidden><button type="button" data-v="jak" aria-pressed="false">작명</button><button type="button" data-v="gam" aria-pressed="false">감명</button><button type="button" data-v="eng" aria-pressed="false">영어이름</button></div>
-  <div class="sub sluck" id="sub-luck" hidden><button type="button" data-v="saju" aria-pressed="false">사주</button><button type="button" data-v="gung" aria-pressed="false">궁합</button><button type="button" data-v="sinsu" aria-pressed="false">한해 신수</button><button type="button" data-v="dang" aria-pressed="false">당사주</button><button type="button" data-v="mae" aria-pressed="false">매화역수</button></div>
+  <div class="sub sluck" id="sub-luck" hidden><button type="button" data-v="saju" aria-pressed="false">사주</button><button type="button" data-v="iljin" aria-pressed="false">일진·주간</button><button type="button" data-v="gung" aria-pressed="false">궁합</button><button type="button" data-v="sinsu" aria-pressed="false">한해 신수</button><button type="button" data-v="dang" aria-pressed="false">당사주</button><button type="button" data-v="mae" aria-pressed="false">매화역수</button></div>
 </div>
 <section class="card" id="incard" aria-labelledby="h-in">
   <h2 id="h-in">이름 입력</h2>
@@ -263,6 +269,11 @@ details.more[open]>summary{border-bottom:0}
   <div id="sajuopt" hidden>
     <h3 class="rp-h">사주 풀이</h3>
     <p class="mute" style="margin:0">위에 넣은 생년월일시로 타고난 성격, 다섯 기운(오행), 힘의 세기, 나에게 약이 되는 기운(행운의 색·방향·숫자·어울리는 일)을 쉽게 풀어 드립니다.</p>
+  </div>
+  <div id="iljinopt" hidden>
+    <h3 class="rp-h">일진 · 한 주 운세</h3>
+    <label class="f" for="ijdate">볼 날짜</label><input id="ijdate" type="date">
+    <p class="mute" style="margin:6px 0 0">위에 넣은 사주로 그날의 일진과 그날부터 7일 동안의 운세를 봅니다. 하루 기운은 가벼운 참고용입니다.</p>
   </div>
   <div id="sinsuopt" hidden>
     <h3 class="rp-h">한해 신수</h3>
@@ -311,7 +322,7 @@ details.more[open]>summary{border-bottom:0}
     <p class="mute" style="margin:8px 0 0">영어 이름은 한글 표기로 발음오행과 한글 획수 수리(ㄱ 1획, ㅁ 3획, ㅂ 4획 등 교과서 필순 기준)를 보고, 이름 뜻으로 오행(빛·사랑=火, 물·지혜·평화=水, 나무·꽃·은혜=木, 땅·왕·믿음=土, 보석·강인·승리=金)을 정해 사주와 맞춰 봅니다. 성도 한글 획수로 셉니다.</p>
   </div>
   <p id="err" role="alert"></p>
-  <div class="row"><button class="btn" id="go" type="button">감명하기</button><button class="btn" id="jakgo" type="button" hidden>이름 추천받기</button><button class="btn" id="enggo" type="button" hidden>영어 이름 풀이하기</button><button class="btn" id="gunggo" type="button" hidden>궁합 보기</button><button class="btn" id="sajugo" type="button" hidden>사주 풀이 보기</button><button class="btn" id="sinsugo" type="button" hidden>한해 신수 보기</button><button class="btn" id="danggo" type="button" hidden>당사주 보기</button><button class="ghost" id="ex" type="button">예시 넣기</button></div>
+  <div class="row"><button class="btn" id="go" type="button">감명하기</button><button class="btn" id="jakgo" type="button" hidden>이름 추천받기</button><button class="btn" id="enggo" type="button" hidden>영어 이름 풀이하기</button><button class="btn" id="gunggo" type="button" hidden>궁합 보기</button><button class="btn" id="sajugo" type="button" hidden>사주 풀이 보기</button><button class="btn" id="iljingo" type="button" hidden>일진 보기</button><button class="btn" id="sinsugo" type="button" hidden>한해 신수 보기</button><button class="btn" id="danggo" type="button" hidden>당사주 보기</button><button class="ghost" id="ex" type="button">예시 넣기</button></div>
 </section>
 
 <style>
@@ -398,6 +409,7 @@ details.more[open]>summary{border-bottom:0}
 </section>
 <section id="gungout" hidden aria-live="polite"></section>
 <section id="sajuout" hidden aria-live="polite"></section>
+<section id="iljinout" hidden aria-live="polite"></section>
 <section id="sinsuout" hidden aria-live="polite"></section>
 <section id="dangout" hidden aria-live="polite"></section>
 <section class="card" id="maecard" hidden>
@@ -828,7 +840,7 @@ $('#jakout').addEventListener('click', e => {
   }
 });
 $('#jakgo').addEventListener('click', runJak);
-const GROUP = { gam: 'name', jak: 'name', eng: 'name', saju: 'luck', gung: 'luck', sinsu: 'luck', dang: 'luck', mae: 'luck' };
+const GROUP = { gam: 'name', jak: 'name', eng: 'name', saju: 'luck', iljin: 'luck', gung: 'luck', sinsu: 'luck', dang: 'luck', mae: 'luck' };
 st.lastIn = { name: 'gam', luck: 'saju' };
 function setMode(m) {
   st.mode = m;
@@ -839,9 +851,9 @@ function setMode(m) {
   $('#h-in').textContent = { gam: '감명할 이름', jak: '작명 조건', eng: '영어 이름' }[m] || ''; $('#h-in').hidden = !$('#h-in').textContent;
   $('#tabs').querySelectorAll('button[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === grp));
   $('#sub-name').hidden = grp !== 'name'; $('#sub-luck').hidden = grp !== 'luck'; $('#tabs').querySelector('.steph').hidden = !grp;
-  const gu = m === 'gung', luckIn = ['saju', 'gung', 'sinsu', 'dang'].includes(m), mae = m === 'mae';
+  const gu = m === 'gung', luckIn = ['saju', 'iljin', 'gung', 'sinsu', 'dang'].includes(m), mae = m === 'mae';
   $('#gungopt').hidden = !gu; $('#gunggo').hidden = !gu; $('#gungout').hidden = !gu || !$('#gungout').innerHTML;
-  [['saju', '#sajuopt', '#sajugo', '#sajuout'], ['sinsu', '#sinsuopt', '#sinsugo', '#sinsuout'], ['dang', '#dangopt', '#danggo', '#dangout']].forEach(([k, o, b, out]) => { $(o).hidden = m !== k; $(b).hidden = m !== k; $(out).hidden = m !== k || !$(out).innerHTML; });
+  [['saju', '#sajuopt', '#sajugo', '#sajuout'], ['iljin', '#iljinopt', '#iljingo', '#iljinout'], ['sinsu', '#sinsuopt', '#sinsugo', '#sinsuout'], ['dang', '#dangopt', '#danggo', '#dangout']].forEach(([k, o, b, out]) => { $(o).hidden = m !== k; $(b).hidden = m !== k; $(out).hidden = m !== k || !$(out).innerHTML; });
   $('#maecard').hidden = !mae; $('#maeout').hidden = !mae || !$('#maeout').innerHTML;
   document.querySelector('#incard .grid2').hidden = luckIn; if (gu) fillPicks();
   const j = m === 'jak', g = m === 'gam', en = m === 'eng';
@@ -973,7 +985,7 @@ function loadClient(r, mode) {
   [['#cal', 'cal', r.cal || 'solar'], ['#tmode', 'tmode', r.tmode || 'clock'], ['#gender', 'gender', r.gender || '']].forEach(([id, k, v]) => { st[k] = v; $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); });
   $('#leapw').hidden = st.cal !== 'lunar'; $('#tclock').hidden = st.tmode !== 'clock'; $('#tbranch').hidden = st.tmode !== 'branch';
   $('#clabel').value = r.label; st.curId = r.id; $('#savenew').hidden = false; $('#savebtn').textContent = '저장 (고친 내용 덮어쓰기)'; $('#savemsg').textContent = `'${r.label}' 불러왔습니다.`;
-  ['#out', '#jakout', '#englist', '#engout', '#gungout', '#sajuout', '#sinsuout', '#dangout'].forEach(x => $(x).innerHTML = '');
+  ['#out', '#jakout', '#englist', '#engout', '#gungout', '#sajuout', '#iljinout', '#sinsuout', '#dangout'].forEach(x => $(x).innerHTML = '');
   setMode(mode); siLabel(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 const TMLBL = r => r.tmode === 'branch' ? E.SI[+r.branch].k : r.tmode === 'clock' && r.bt ? r.bt : '시간 모름';
@@ -1177,6 +1189,64 @@ function runSinsu() {
   const box = $('#sinsuout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
 }
 $('#sinsugo').addEventListener('click', runSinsu);
+
+/* ---------- 일진 · 한 주 운세 ---------- */
+const todayYmd = () => { const n = new Date(); return [n.getFullYear(), n.getMonth() + 1, n.getDate()]; };
+const ymdStr = a => a.map((v, i) => i ? String(v).padStart(2, '0') : v).join('-');
+$('#ijdate').value = ymdStr(todayYmd());
+function snapSaju(r) {
+  const y = +r.by, m = +r.bm, d = +r.bd; if (!y || !m || !d || !r.gender) return null;
+  let sd = [y, m, d];
+  if (r.cal === 'lunar') { try { const x = Lunar.fromYmd(y, r.leap ? -m : m, d).getSolar(); sd = [x.getYear(), x.getMonth(), x.getDay()]; } catch (e) { return null; } }
+  const known = r.tmode === 'clock' && !!r.bt; const [hh, mm] = known ? r.bt.split(':').map(Number) : [12, 0];
+  return E.saju({ cal: 'solar', y: sd[0], m: sd[1], d: sd[2], timeKnown: known, hh, mm, branch: r.tmode === 'branch' ? +r.branch : null, lon: LON, tz: E.koreaTz(...sd), dst: false, sect: +(r.sect || 1), gender: r.gender }, window);
+}
+const getDaily = () => { try { return JSON.parse(localStorage.getItem('sodo-daily') || 'null'); } catch (e) { return null; } };
+function ijCard(sj, x, big) {
+  const t = X.IJ[x.tg];
+  return `<p class="dg">${x.m}월 ${x.d}일(${x.wd}) ${x.gz}일 <span class="stars">${starTxt(x.st)}</span></p>
+    <p class="lead" style="margin:4px 0"><b>"${t.one}"</b> — 일간 ${sj.pillars[2].gz[0]}에게 <b>${x.tg}</b>의 날입니다. ${x.st >= 4 ? '전체 기운이 나를 돕는 날이니 미뤄 둔 일을 밀고 나가십시오.' : x.st <= 2 ? '전체 기운이 나에게 부담이 되는 날이니 무리하지 말고 조심스럽게 지내십시오.' : '무난한 날입니다.'}</p>
+    ${x.notes.map(n => `<div class="ijnote${n.bad ? '' : ' good'}"><b>${n.t}</b> · ${n.d}</div>`).join('')}
+    ${big ? `<div class="ijrow"><b>일</b><span>${t.work}</span></div><div class="ijrow"><b>재물</b><span>${t.money}</span></div><div class="ijrow"><b>사람</b><span>${t.rel}</span></div>` : ''}
+    <div class="ijrow"><b>한마디</b><span>${t.tip}</span></div>
+    ${x.hours.length ? `<div class="ijrow"><b>좋은 때</b><span>${x.hours.join(', ')}</span></div>` : ''}
+    <div class="ijrow"><b>행운색</b><span>${X.LUCKY[sj.yong].color}</span></div>`;
+}
+function weekTable(w) {
+  const best = [...w].sort((a, b) => b.s - a.s)[0], worst = [...w].sort((a, b) => a.s - b.s)[0];
+  return `<table class="wk"><tr><th>날짜</th><th>일진</th><th>운</th><th class="l">한마디</th></tr>${w.map((x, i) => `<tr class="${i ? '' : 'today'}"><td>${x.m}/${x.d}(${x.wd})</td><td>${x.gz}</td><td class="stars">${starTxt(x.st)}</td><td class="l">${X.IJ[x.tg].one}${x.notes.some(n => n.bad) ? ' ⚠️' : ''}</td></tr>`).join('')}</table>
+    <p style="margin:8px 0 0">👍 <b>가장 좋은 날:</b> ${best.m}/${best.d}(${best.wd}) — ${X.IJ[best.tg].one}<br>⚠️ <b>조심할 날:</b> ${worst.m}/${worst.d}(${worst.wd}) — ${(worst.notes.find(n => n.bad) || {}).t || X.IJ[worst.tg].one}</p>`;
+}
+function runIljin() {
+  $('#err').textContent = '';
+  let sj; try { sj = getSaju(); } catch (m) { $('#err').textContent = m; return; }
+  if (!sj) { $('#err').textContent = '생년월일을 먼저 넣어 주세요.'; return; }
+  const [y, m, d] = ($('#ijdate').value || ymdStr(todayYmd())).split('-').map(Number);
+  const w = Luck.week(sj, window, y, m, d), nm = $('#clabel').value.trim() || '손님';
+  const cur = clientSnap(), dl = getDaily(), pinned = dl && JSON.stringify(dl.snap) === JSON.stringify(cur);
+  const html = `<div class="card rp"><h2>오늘의 일진</h2><p class="mute" style="margin:0">${esc(nm)} · ${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')}</p>${ijCard(sj, w[0], true)}
+    <div class="row" style="margin-top:10px"><button class="btn" type="button" id="pinbtn">${pinned ? '✅ 매일 보는 사주로 지정됨 (해제하기)' : '📌 매일 아침 볼 사주로 지정'}</button></div>
+    <p class="mute" style="margin:6px 0 0">지정하면 앱을 열 때마다 맨 위에 오늘 일진이 바로 나옵니다.</p></div>
+    <div class="card rp"><h2>한 주 운세 (${w[0].m}/${w[0].d} ~ ${w[6].m}/${w[6].d})</h2>${weekTable(w)}${copyHTML('일진·한 주 운세 글로 복사')}</div>`;
+  const txt = `【 일진 · 한 주 운세 】 ${nm}\n${w[0].m}월 ${w[0].d}일(${w[0].wd}) ${w[0].gz}일 — "${X.IJ[w[0].tg].one}"\n` + w[0].notes.map(n => `· ${n.t}: ${n.d}`).join('\n') + `\n한마디: ${X.IJ[w[0].tg].tip}\n\n◆ 한 주\n` + w.map(x => `${x.m}/${x.d}(${x.wd}) ${x.gz} ${'★'.repeat(x.st)} ${X.IJ[x.tg].one}`).join('\n');
+  const box = $('#iljinout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
+  $('#pinbtn').addEventListener('click', () => {
+    if (pinned) localStorage.removeItem('sodo-daily'); else localStorage.setItem('sodo-daily', JSON.stringify({ name: nm, id: st.curId || null, snap: cur }));
+    showDaily(); runIljin();
+  });
+}
+$('#iljingo').addEventListener('click', runIljin);
+function showDaily() {
+  const box = $('#dailycard'), dl = getDaily();
+  if (!dl) { box.hidden = true; box.innerHTML = ''; return; }
+  let sj = null; try { sj = snapSaju(dl.snap); } catch (e) { sj = null; }
+  if (!sj) { box.hidden = true; return; }
+  const [y, m, d] = todayYmd(), x = Luck.iljin(sj, window, y, m, d);
+  box.innerHTML = `<h2>☀️ 오늘의 일진 · ${esc(dl.name)}</h2>${ijCard(sj, x, false)}<div class="row" style="margin-top:8px"><button class="btn" type="button" id="dailymore">자세히 · 한 주 운세 보기</button></div>`;
+  box.hidden = false;
+  $('#dailymore').addEventListener('click', () => { loadClient({ ...dl.snap, label: dl.name, id: dl.id }, 'iljin'); $('#ijdate').value = ymdStr(todayYmd()); runIljin(); });
+}
+
 function runDang() {
   $('#err').textContent = '';
   const sd = solarDate(); if (!sd) { $('#err').textContent = '생년월일을 먼저 넣어 주세요.'; return; }
@@ -1344,10 +1414,12 @@ function showGroup(g) {
   $('#svbtn').setAttribute('aria-pressed', 'false');
   $('#sajucard').hidden = false; $('#sub-name').hidden = g !== 'name'; $('#sub-luck').hidden = g !== 'luck';
   $('#tabs').querySelector('.steph').hidden = false;
-  ['#incard', '#savelist', '#maecard', '#out', '#jakout', '#gungout', '#sajuout', '#sinsuout', '#dangout', '#maeout', '#englist', '#engout'].forEach(id => { $(id).hidden = true; });
+  ['#incard', '#savelist', '#maecard', '#iljinout', '#out', '#jakout', '#gungout', '#sajuout', '#sinsuout', '#dangout', '#maeout', '#englist', '#engout'].forEach(id => { $(id).hidden = true; });
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) showGroup(b.dataset.g); else { setMode(b.dataset.v); const t = $('#incard').hidden ? $('#maecard') : $('#incard'); if (!t.hidden) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
 showGroup(null);
+try { showDaily(); } catch (e) {}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) try { showDaily(); } catch (e) {} });
 segs('#sex', 'sex'); segs('#len', 'len');
 let dolQ = null;
 function dolResolve() {

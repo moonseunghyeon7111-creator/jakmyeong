@@ -60,6 +60,30 @@
   const stars = s => s >= 80 ? 5 : s >= 66 ? 4 : s >= 50 ? 3 : s >= 36 ? 2 : 1;
   const GRADE = ['', '조심하는 때', '아쉬운 때', '보통인 때', '좋은 때', '아주 좋은 때'];
 
+  /* ---------- 하루 일진 · 한 주 운세 ---------- */
+  const HOUR_TXT = ['자시 23:30~01:30', '축시 01:30~03:30', '인시 03:30~05:30', '묘시 05:30~07:30', '진시 07:30~09:30', '사시 09:30~11:30', '오시 11:30~13:30', '미시 13:30~15:30', '신시 15:30~17:30', '유시 17:30~19:30', '술시 19:30~21:30', '해시 21:30~23:30'];
+  function iljin(sj, L, y, m, d) {
+    const sol = L.Solar.fromYmd(y, m, d), gz = sol.getLunar().getDayInGanZhi();
+    const me = sj.pillars[2].gz[0], dz = sj.pillars[2].gz[1], yz = sj.pillars[0].gz[1];
+    let s = scoreGZ(gz, sj); const notes = []; const r = zrel(gz[1], dz);
+    if (r === '충') notes.push({ t: '일지를 충하는 날', d: '계획이 틀어지거나 가까운 사람과 부딪치기 쉽습니다. 큰 결정과 계약은 하루 미루십시오.', bad: 1 });
+    if (zhyung(gz[1], dz)) { s -= 6; notes.push({ t: '일지를 형하는 날', d: '다치거나 말다툼하기 쉽습니다. 칼·운전·계단을 조심하고 말을 아끼십시오.', bad: 1 }); }
+    if (r === '원진') notes.push({ t: '원진의 날', d: '괜히 서운하고 예민해지기 쉽습니다. 오해가 생기지 않게 말을 부드럽게 하십시오.', bad: 1 });
+    if (r === '육합' || r === '삼합') notes.push({ t: '일지와 합하는 날', d: '사람과 잘 어울리고 약속·계약·만남이 순조롭습니다.' });
+    if (yz !== dz && zrel(gz[1], yz) === '충') notes.push({ t: '부모 자리를 충하는 날', d: '부모님·윗사람과 관련된 일로 신경 쓸 일이 생기기 쉽습니다. 안부 전화를 드리십시오.', bad: 1 });
+    const SAMx = ['寅巳申', '丑戌未'].find(t => t.includes(gz[1]) && [...t].every(c => sj.pillars.some(p => p.gz && p.gz[1] === c) || c === gz[1]));
+    if (SAMx) { s -= 8; notes.push({ t: '삼형의 날', d: '사고·다툼·몸 탈이 나기 쉬운 날입니다. 무리한 일정과 위험한 일은 피하십시오.', bad: 1 }); }
+    const hours = ZHI.split('').map((z, i) => ({ i, f: favor(ganEl(ZHI_MAIN[i]), sj) - (zrel(z, dz) === '충' ? 15 : 0) + (zrel(z, dz) === '육합' ? 4 : 0) }))
+      .filter(h => h.f > 0).sort((a, b) => b.f - a.f).slice(0, 2).sort((a, b) => a.i - b.i).map(h => HOUR_TXT[h.i]);
+    s = Math.max(8, Math.min(96, Math.round(s)));
+    return { y, m, d, wd: '일월화수목금토'[sol.getWeek()], gz, tg: tenGod(me, gz[0]), tgZ: tenGod(me, ZHI_MAIN[ZHI.indexOf(gz[1])]), s, st: stars(s), notes, hours };
+  }
+  function week(sj, L, y, m, d) {
+    const out = []; let sol = L.Solar.fromYmd(y, m, d);
+    for (let i = 0; i < 7; i++) { const x = sol.next(i); out.push(iljin(sj, L, x.getYear(), x.getMonth(), x.getDay())); }
+    return out;
+  }
+
   /* ---------- 1년 신수 ---------- */
   function sinsu(sj, year, L) {
     const yl = L.Solar.fromYmd(year, 6, 1).getLunar(), ygz = yl.getYearInGanZhiExact();
@@ -323,5 +347,5 @@
     for (let i = sig.length - 1; i >= 0; i--) if (sig[i].bad && s >= 55) sig.splice(i, 1); // 큰 사건 신호가 겹치면 좋은 기운이어도 힘든 시기로 봅니다
     return { s: Math.max(5, Math.min(96, Math.round(s))), sig };
   }
-  root.Luck = { spouseWeak, childBond, childWeak, childMode, isChildStar, natalSignals, daeunEval, favor, scoreGZ, ZHI_MAIN, ganEl, tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
+  root.Luck = { iljin, week, spouseWeak, childBond, childWeak, childMode, isChildStar, natalSignals, daeunEval, favor, scoreGZ, ZHI_MAIN, ganEl, tenGod, TEN, zrel, samjae, sinsu, STARS, PERIOD, dangsaju, TRI, HEX, maehwa, TTI, stars };
 })(typeof window !== "undefined" ? window : globalThis);
