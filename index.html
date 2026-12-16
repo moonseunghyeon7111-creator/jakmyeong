@@ -108,6 +108,9 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .svtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .navback{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;min-height:48px;padding:0 18px;border-radius:99px;border:2px solid var(--acc);background:var(--card);color:var(--acc);font-weight:800;font-size:16px;box-shadow:0 4px 14px rgb(0 0 0 / .2);cursor:pointer}
 footer{padding-bottom:90px!important}
+.caut{margin:10px 0 14px;padding:12px 14px;border-radius:12px;border:2px solid light-dark(#c2410c,#f08a5d);background:light-dark(#fff4ec,#2e1f17)}
+.caut h3{margin:0 0 6px;font-size:17px;color:light-dark(#c2410c,#f4a37f)}.caut ul{margin:0;padding-left:20px}.caut li{margin:5px 0;line-height:1.5}
+.caut .cfix{margin:8px 0 0;font-weight:700;color:light-dark(#2b6a4d,#8fd0ae)}
 .subhint{margin:0 0 8px;color:var(--mute);font-size:14px}
 .tabs .grp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .gb{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;text-align:center;min-height:118px;padding:10px 6px;border-radius:16px;border:2px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
@@ -692,8 +695,11 @@ function run(fromJak, preset) {
   const back = hasBack ? '<div class="backbar"><button type="button" data-back="1">← 추천 이름으로 돌아가기</button></div>' : '';
   T.innerHTML = back + h + (back ? back.replace('backbar', 'backbar" style="position:static') : ''); T.hidden = false;
   const q = x => T.querySelector(x);
-  q('#sumtx').textContent = sum;
-  q('#cp').onclick = () => navigator.clipboard.writeText(sum).then(() => q('#cpm').textContent = '복사했습니다. 문자나 메모에 붙여 넣으세요.', () => q('#cpm').textContent = '복사가 안 되면 위 글을 길게 눌러 복사하세요.');
+  const ni = r.gyeok.map((g, i) => g.g === 0 ? { t: `${LIFE[i]}(${AGE[i]}) — ${g.s}수 ${g.name}`, d: s1(g.desc) } : null).filter(Boolean);
+  rows.filter(x => x[1] === 0 && x[0] !== '사주').forEach(([k, g, a]) => ni.push({ t: k, d: s1(String(a).replace(/<[^>]+>/g, '')) }));
+  const nct = addCaut(T, ni, ni.length ? '흉한 부분은 생활 속에서 사주에 맞는 색·방향으로 보완하거나, 이름을 다시 지을 때 고려하면 좋습니다.' : ''), sumN = sum + nct;
+  q('#sumtx').textContent = sumN;
+  q('#cp').onclick = () => navigator.clipboard.writeText(sumN).then(() => q('#cpm').textContent = '복사했습니다. 문자나 메모에 붙여 넣으세요.', () => q('#cpm').textContent = '복사가 안 되면 위 글을 길게 눌러 복사하세요.');
   T.scrollIntoView({ behavior: 'smooth' });
   if (!preset) save(nameHg, nameHj, r.total);
 }
@@ -1149,13 +1155,27 @@ function runGung() {
     <h3 class="rp-h">조언</h3>${tips.map(t => `<p style="margin:6px 0">· ${t}</p>`).join('')}
     <div class="row"><button class="btn" id="gcp" type="button">궁합 풀이 글로 복사</button><span class="mute" id="gcpm"></span></div>
     <details style="margin-top:8px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">복사될 글 미리 보기</summary><div class="sum" id="gsum"></div></details></div>`;
-  $('#gsum').textContent = sum; $('#gungout').hidden = false;
-  $('#gcp').onclick = () => navigator.clipboard.writeText(sum).then(() => $('#gcpm').textContent = '복사했습니다.', () => $('#gcpm').textContent = '복사가 안 되면 미리 보기 글을 길게 눌러 복사하세요.');
+  const gi = [];
+  [[dg, '일간'], [dz, biz ? '일지(속마음)' : '배우자 자리(일지)'], [yz, '띠']].forEach(([x, k]) => { if (x[1] === 0) gi.push({ t: `${k} — ${x[0]}`, d: s1(x[2]) }); });
+  if (fG === 0) gi.push({ t: '오행을 서로 채워 주지 못함', d: '서로에게 부족한 기운을 채워 주지 못해, 함께 있으면 지치기 쉽습니다.' });
+  if (!biz) [[A, aName], [B, bName]].forEach(([sj, n]) => Luck.natalSignals(sj).filter(x => /배우자|남편|관살혼잡/.test(x.k)).slice(0, 1).forEach(x => gi.push({ t: `${n} — ${x.k}`, d: s1(x.hard), s: x.soft })));
+  const gct = addCaut($('#gungout'), gi, tips[0]), sumG = sum + gct;
+  $('#gsum').textContent = sumG; $('#gungout').hidden = false;
+  $('#gcp').onclick = () => navigator.clipboard.writeText(sumG).then(() => $('#gcpm').textContent = '복사했습니다.', () => $('#gcpm').textContent = '복사가 안 되면 미리 보기 글을 길게 눌러 복사하세요.');
   $('#gungout').scrollIntoView({ behavior: 'smooth' });
 }
 $('#gunggo').addEventListener('click', runGung);
 
 /* ================= 1년 신수 · 당사주 · 매화역수 화면 ================= */
+/* ---------- 모든 풀이 공통: ⚠️ 꼭 조심할 점 상자 ---------- */
+const s1 = t => String(t || '').split(/(?<=[.다])\s+/)[0];
+function addCaut(box, items, fix) {
+  items = items.filter(Boolean).slice(0, 5);
+  if (!items.length) return '';
+  const html = `<div class="caut"><h3>⚠️ 꼭 조심할 점</h3><ul>${items.map(x => `<li><b>${esc(x.t)}</b>${x.d ? ' — ' + esc(x.d) : ''}</li>`).join('')}</ul>${fix ? `<p class="cfix">🌱 ${esc(fix)}</p>` : ''}</div>`;
+  const h = box.querySelector('h2'); if (h) h.insertAdjacentHTML('afterend', html); else box.insertAdjacentHTML('afterbegin', html);
+  return `\n【 조심할 점 】\n${items.map(x => '· ' + x.t + (x.s || x.d ? ' — ' + (x.s || x.d) : '')).join('\n')}${fix ? '\n' + fix : ''}\n`;
+}
 const copyBtn = (box, txt) => { const b = box.querySelector('[data-copy]'), m = box.querySelector('[data-copym]'), pv = box.querySelector('[data-pv]'); if (pv) pv.textContent = txt;
   b.onclick = () => navigator.clipboard.writeText(txt).then(() => m.textContent = '복사했습니다.', () => m.textContent = '복사가 안 되면 미리 보기 글을 길게 눌러 복사하세요.'); };
 const copyHTML = label => `<div class="row"><button class="btn" data-copy type="button">${label}</button><span class="mute" data-copym></span></div>
@@ -1196,7 +1216,13 @@ function runSinsu() {
   const txt = `【 ${y}년 ${r.ygz}년 신수 】 ${nm}\n사주 ${sj.pillars.map(p => p.gz).filter(Boolean).join(' ')}\n올해 운 ${r.score}점 ${starTxt(r.st)} — ${r.grade}\n` +
     (r.samjae ? `※ 삼재: ${r.samjae}\n` : '') + `\n올해 한마디: "${X.SIN[r.tgG].one}"\n${r.themeG}\n\n◆ 일·직장·사업\n${X.SIN[r.tgG].work}\n◆ 재물\n${X.SIN[r.tgZ].money}\n◆ 건강\n${X.SIN[r.tgG].health}${hOrg ? ' 특히 ' + hOrg + '을(를) 살피십시오.' : ''}\n◆ 가족·사람 관계\n${X.spouseText(X.childText(X.SIN[r.tgZ].rel, Luck.childMode(sj, r.tgZ)), Luck.spouseWeak(sj))}\n◆ 행운: ${X.LUCKY[sj.yong].color} / ${X.LUCKY[sj.yong].dir} / 숫자 ${X.LUCKY[sj.yong].num}\n` + (r.rel.length ? '◆ 변화\n' + r.rel.map(t => '· ' + t).join('\n') + '\n' : '') +
     `\n◆ 달마다 보는 운\n` + r.months.map(m => `${m.n}월(${m.solar}경) ${m.gz} ${starTxt(m.st)} — ${X.SIN[m.tg].month}${m.note ? ' (' + m.note + ')' : ''}`).join('\n') + `\n\n좋은 달: ${best.join(', ')} / 조심할 달: ${worst.join(', ')}`;
-  const box = $('#sinsuout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
+  const box = $('#sinsuout'); box.innerHTML = html;
+  const ci = [];
+  if (r.samjae) ci.push({ t: '삼재 — ' + r.samjae, d: '큰 계약·이사·투자는 신중히 하고 건강과 안전에 마음을 쓰십시오.', s: '큰 일은 서두르지 말고 몸과 안전을 챙기십시오.' });
+  [...r.months].sort((a, b) => a.s - b.s).slice(0, 2).sort((a, b) => a.n - b.n).forEach(m => ci.push({ t: `${m.n}월 (${m.solar}) ★${m.st}`, d: (m.note ? m.note + '. ' : '') + '큰 결정·계약·투자는 이달을 피하십시오.' }));
+  if (hOrg) ci.push({ t: '건강', d: hOrg });
+  const ct = addCaut(box, ci, `좋은 달(${best.join('·')})에 중요한 일을 잡으면 한 해가 순조롭습니다.`);
+  box.hidden = false; copyBtn(box, txt + ct); box.scrollIntoView({ behavior: 'smooth' });
 }
 $('#sinsugo').addEventListener('click', runSinsu);
 
@@ -1283,7 +1309,10 @@ function runDang() {
     <p class="mute">당사주는 태어난 해의 띠에서 시작해 음력 생월·생일·생시만큼 열두 별을 짚어 나가 초년·청년·중년·말년의 별을 정합니다.</p>
     ${copyHTML('당사주 풀이 글로 복사')}</div>`;
   const txt = `【 당사주 】 ${nm} (음력 ${lu.getYear()}.${lm}.${ld}, ${Luck.TTI[yz]}띠)\n` + r.map(x => `◆ ${x.period[0]}(${x.period[2]}) — ${x.star[0]}(${x.star[1]}) ${x.star[3]}\n    ${X.spouseText(X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm), Luck.spouseWeak(dsj))} ${x.star[4]}`).join('\n') + `\n\n총평: ${sum}`;
-  const box = $('#dangout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
+  const box = $('#dangout'); box.innerHTML = html;
+  const ci = r.filter(x => x.star[2] === 0).map(x => ({ t: `${x.period[0]}(${x.period[2]}) — ${x.star[0]}`, d: s1(X.spouseText(X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm), Luck.spouseWeak(dsj))) }));
+  const ct = addCaut(box, ci, '조심할 별이 든 시기를 미리 알고 몸과 재물을 지키면 그 고비를 무난히 넘깁니다.');
+  box.hidden = false; copyBtn(box, txt + ct); box.scrollIntoView({ behavior: 'smooth' });
 }
 $('#danggo').addEventListener('click', runDang);
 st.mway = 'now';
@@ -1328,7 +1357,15 @@ function runMae() {
     <p><b>본괘 ${r.ben.hex[2]}(${r.ben.hex[3]})</b> — ${r.ben.hex[5]}</p><p><b>변괘 ${r.byun.hex[2]}(${r.byun.hex[3]})</b> — ${r.byun.hex[5]}</p>
     ${copyHTML('매화역수 풀이 글로 복사')}</div>`;
   const txt = `【 매화역수 】 ${q ? '묻는 일: ' + q + '\n' : ''}${how}, ${r.mv}효 동\n판단: ${v}\n\n▶ ${catName} 질문에 대한 답\n${ans1} ${ans2}\n언제쯤: ${when}\n도움 되는 것: ${X.LUCKY[helpEl].color} · ${X.LUCKY[helpEl].dir}\n\n본괘(지금) ${r.ben.hex[2]} ${r.ben.hex[3]} — ${r.ben.hex[5]}\n호괘(과정) ${r.ho.hex[2]} — ${r.ho.hex[5]}\n변괘(결과) ${r.byun.hex[2]} — ${r.byun.hex[5]}\n\n체용: 체 ${r.cheT.h}(${r.cheT.el}) · 용 ${r.yongT.h}(${r.yongT.el}) — ${r.main[0]}: ${r.main[2]}\n결과: ${r.byun.rel[0]} — ${r.byun.rel[2]}`;
-  const box = $('#maeout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
+  const box = $('#maeout'); box.innerHTML = html;
+  const MC = { 용극체: '묻는 일이 나를 누르는 형국입니다. 무리하게 밀어붙이면 손해를 봅니다.', 체생용: '내 힘과 돈이 일에 많이 빠져나갑니다. 들이는 만큼 얻는지 꼭 따져 보십시오.', 체극용: '이길 수는 있으나 힘이 많이 듭니다. 욕심을 줄이십시오.' };
+  const ci = [];
+  if (MC[r.main[0]]) ci.push({ t: '지금 — ' + r.main[0], d: MC[r.main[0]] });
+  if (r.ho.g === 0) ci.push({ t: '과정 — 방해와 지연', d: `진행 중에 막힘이 생기기 쉽습니다(${r.ho.hex[2]}). 서두르지 마십시오.` });
+  if (r.byun.rel[1] === 0) ci.push({ t: '결과 — ' + r.byun.rel[0], d: '끝맺음이 바라는 대로 되지 않기 쉽습니다. 다른 길도 함께 준비하십시오.' });
+  else if (r.main[1] === 0 && r.byun.rel[1] >= 1) ci.push({ t: '처음이 고비', d: '처음은 어렵지만 끝은 나아집니다. 초반에 포기하지 마십시오.' });
+  const ct = addCaut(box, ci, `${X.LUCKY[helpEl].color} · ${X.LUCKY[helpEl].dir}의 기운이 도움이 됩니다.`);
+  box.hidden = false; copyBtn(box, txt + ct); box.scrollIntoView({ behavior: 'smooth' });
 }
 const ZHI_IDX = z => '子丑寅卯辰巳午未申酉戌亥'.indexOf(z);
 $('#maego').addEventListener('click', runMae);
@@ -1412,7 +1449,13 @@ function runSaju() {
     `\n◆ 초년·청년·중년·말년\n` + life.map(x => x ? `· ${x.name}(${x.age}) ${'★'.repeat(x.st)}${'☆'.repeat(5 - x.st)} — ${x.tail} ${x.text}${x.sigs.length ? ' ' + x.sigs.map(z => z.soft).join(' ') : ''}` : '· 말년운: 태어난 시간을 몰라 볼 수 없습니다.').join('\n') + '\n' +
     (dae ? `\n◆ 대운 (10년 운)\n` + dae.map(d => `${d.now ? '▶ ' : '· '}${d.age}~${d.age + 9}세 ${d.gz} ${'★'.repeat(d.st)}${'☆'.repeat(5 - d.st)} ${dtitle(d)}${d.sig.length ? ' — ' + d.sig.map(z => z.soft).join(' ') : ''}`).join('\n') + `\n가장 좋은 시기: ${bestD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')} / 조심할 시기: ${worstD.map(d => d.age + '~' + (d.age + 9) + '세').join(', ')}\n` : '') +
     `\n◆ 힘의 세기: ${sj.label}\n${X.STRENGTH[sj.label]}\n\n◆ 나에게 약이 되는 기운: ${sj.yong} (희신 ${sj.hee}, 기신 ${sj.gi})\n행운의 색 ${lk.color} / 방향 ${lk.dir} / 숫자 ${lk.num} / 계절 ${lk.season}\n어울리는 분야: ${lk.job}\n${lk.life}\n\n◆ 건강: ${weakEl.map(e => X.ORGAN[e]).join(', ')} 쪽을 잘 살피십시오.`;
-  const box = $('#sajuout'); box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
+  const box = $('#sajuout'); box.innerHTML = html;
+  const NEU = /역마|화개|천문/;
+  const ci = sig0.filter(x => !NEU.test(x.k)).slice(0, 3).map(x => ({ t: x.k, d: s1(x.hard), s: x.soft }));
+  if (dae) [...dae].filter(d => d.age < 80 && d.s <= 50).sort((a, b) => a.s - b.s).slice(0, 2).sort((a, b) => a.age - b.age)
+    .forEach(d => { const k = d.sig.find(x => /삼형/.test(x.hard)) || d.sig.find(x => /수술|건강|이별|빚|재물을 잃/.test(x.hard)) || d.sig[0]; ci.push({ t: `${d.age}~${d.age + 9}세 대운 (${d.gz}) ★${d.st}`, d: k ? s1(k.hard) : '기운이 나에게 부담이 되는 시기입니다.', s: k ? k.soft : '무리하지 말고 건강과 재물을 지켜야 하는 시기입니다.' }); });
+  const ct = addCaut(box, ci, `나에게 약이 되는 ${sj.yong} 기운(${lk.color} · ${lk.dir})을 가까이하고, 위 시기에는 큰 결정을 서두르지 않으면 고비를 한결 수월하게 넘깁니다.`);
+  box.hidden = false; copyBtn(box, txt + ct); box.scrollIntoView({ behavior: 'smooth' });
 }
 $('#sajugo').addEventListener('click', runSaju);
 st.gender = '';
