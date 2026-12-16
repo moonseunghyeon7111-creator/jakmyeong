@@ -106,6 +106,8 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .ijrow{display:grid;grid-template-columns:64px 1fr;gap:6px;margin:4px 0}.ijrow b{color:var(--acc)}
 .savemode #dailycard,.savemode #tabs,.savemode #sajucard,.savemode footer,.savemode #incard{display:none!important}
 .svtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.navback{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;min-height:48px;padding:0 18px;border-radius:99px;border:2px solid var(--acc);background:var(--card);color:var(--acc);font-weight:800;font-size:16px;box-shadow:0 4px 14px rgb(0 0 0 / .2);cursor:pointer}
+footer{padding-bottom:90px!important}
 .subhint{margin:0 0 8px;color:var(--mute);font-size:14px}
 .tabs .grp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .gb{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;text-align:center;min-height:118px;padding:10px 6px;border-radius:16px;border:2px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
@@ -206,6 +208,7 @@ details.more[open]>summary{border-bottom:0}
 .dolc button{min-width:48px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 20px "Noto Serif KR",serif;cursor:pointer;color:var(--ink)}
 .dolc button[aria-pressed=true]{border:2px solid var(--acc)}
 </style>
+<button type="button" id="navback" class="navback" hidden aria-label="이전 화면으로">← 뒤로</button>
 <section class="card daily" id="dailycard" hidden aria-live="polite"></section>
 <section class="card cin" id="sajucard" aria-labelledby="h-sj">
   <h2 id="h-sj"><span class="stepn">1</span> 손님 사주 정보</h2>
@@ -1439,7 +1442,21 @@ function showGroup(g) {
   ['#incard', '#savelist', '#maecard', '#iljinout', '#out', '#jakout', '#gungout', '#sajuout', '#sinsuout', '#dangout', '#maeout', '#englist', '#engout'].forEach(id => { $(id).hidden = true; });
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.id === 'svbtn') return; if (b.dataset.g) showGroup(b.dataset.g); else { setMode(b.dataset.v); if (b.dataset.v === 'iljin') { runIljin(); return; } const t = $('#incard').hidden ? $('#maecard') : $('#incard'); if (!t.hidden) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
-showGroup(null);
+/* ---------- 뒤로 가기: 휴대폰 뒤로 버튼·화면 버튼 모두 ---------- */
+let NAV_LOCK = false;
+const _setMode = setMode, _showGroup = showGroup;
+const navSame = v => { const h = history.state || {}; return (h.m || null) === (v.m || null) && (h.g || null) === (v.g || null); };
+function navPush(v) { if (NAV_LOCK || navSame(v)) return; history.pushState(v, ''); updBack(); }
+function updBack() { const h = history.state || {}; $('#navback').hidden = !(h.m || h.g); }
+setMode = function (m) { _setMode(m); navPush({ m }); };
+showGroup = function (g) { _showGroup(g); navPush({ g: g || null }); };
+window.addEventListener('popstate', e => {
+  const v = e.state || {}; NAV_LOCK = true;
+  try { if (v.m) _setMode(v.m); else _showGroup(v.g || null); } finally { NAV_LOCK = false; }
+  updBack(); if (!v.m) window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+$('#navback').addEventListener('click', () => history.back());
+NAV_LOCK = true; showGroup(null); NAV_LOCK = false; history.replaceState({ g: null }, ''); updBack();
 try { showDaily(); } catch (e) {}
 document.addEventListener('visibilitychange', () => { if (!document.hidden) try { showDaily(); } catch (e) {} });
 segs('#sex', 'sex'); segs('#len', 'len');
