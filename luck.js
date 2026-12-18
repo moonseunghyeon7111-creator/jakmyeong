@@ -95,7 +95,14 @@
     const dz = sj.pillars[2].gz[1], bz = sj.pillars[0].gz[1];
     const rd = zrel(z, dz), rb = zrel(z, bz);
     if (rd === '충') rel.push('올해 지지가 일지(나와 배우자 자리)를 충합니다. 이사·이직·이동 등 큰 변동이 생기기 쉽고, 부부 사이 다툼을 조심하십시오.');
-    if (rd === '육합' || rd === '삼합') rel.push('올해 지지가 일지와 합을 이룹니다. 좋은 인연을 만나거나 가정에 화합과 경사가 있습니다.');
+    if (rd === '육합' || rd === '삼합') {
+      const LH = { 子丑: '土', 寅亥: '木', 卯戌: '火', 辰酉: '金', 巳申: '水', 午未: '火' }, SH = { 申子辰: '水', 亥卯未: '木', 寅午戌: '火', 巳酉丑: '金' };
+      const NZ = sj.pillars.filter(p => p.gz).map(p => p.gz[1]);
+      const full = Object.keys(SH).find(t => t.includes(z) && [...t].every(c => c === z || NZ.includes(c)));
+      const hel = full ? SH[full] : rd === '육합' ? LH[Object.keys(LH).find(k => k.includes(z) && k.includes(dz))] : SH[Object.keys(SH).find(t => t.includes(z) && t.includes(dz))];
+      if (hel && favor(hel, sj) < 0) rel.push(`올해 지지가 일지와 합을 이루지만, 그 합이 나에게 부담인 ${hel} 기운${full ? `(${full} 삼합)` : ''}으로 뭉칩니다. 겉으로는 일이 엮이고 사람이 모여도 실속은 압박·지출·손해로 돌아오기 쉬우니 사업 자금과 보증을 특히 조심하십시오.`);
+      else rel.push('올해 지지가 일지와 합을 이룹니다. 좋은 인연을 만나거나 가정에 화합과 경사가 있습니다.');
+    }
     if (rd === '원진') rel.push('올해 지지가 일지와 원진입니다. 가까운 사람과 서운함이 쌓이지 않도록 대화를 자주 하십시오.');
     if (rb === '충') rel.push('올해 지지가 태어난 해(띠)를 충합니다. 집안·윗사람 일로 변화가 있을 수 있습니다.');
     if (rb === '육합' || rb === '삼합') rel.push('띠와 올해가 합을 이루어 주변의 도움을 받기 쉽습니다.');
@@ -293,6 +300,7 @@
   function childBond(sj) {
     const ce = childEl(sj); if (!ce) return null;
     const killer = EL[(elIdx(ce) + 3) % 5];
+    if (sj.pillars[1].gz && ganEl(ZHI_MAIN[ZHI.indexOf(sj.pillars[1].gz[1])]) === ce) return null; // 태어난 달(월지)에 있으면 힘이 셈(득령)
     if (sj.cnt[ce] >= 1 && sj.cnt[ce] <= 1 && sj.cnt[killer] >= 3) return { lv: 'none', why: '하나뿐인데 다른 기운에 눌려 있어' };
     if (sj.cnt[ce] > 0) return null;
     let come = false;
