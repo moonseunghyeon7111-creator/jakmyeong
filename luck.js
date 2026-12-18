@@ -89,7 +89,7 @@
     const yl = L.Solar.fromYmd(year, 6, 1).getLunar(), ygz = yl.getYearInGanZhiExact();
     const me = sj.pillars[2].gz[0], g = ygz[0], z = ygz[1];
     const tgG = tenGod(me, g), tgZ = tenGod(me, ZHI_MAIN[ZHI.indexOf(z)]);
-    const score = scoreGZ(ygz, sj), good = score >= 55;
+    let score = scoreGZ(ygz, sj);
     const fG = favor(ganEl(g), sj), fZ = favor(ganEl(ZHI_MAIN[ZHI.indexOf(z)]), sj);
     const rel = [];
     const dz = sj.pillars[2].gz[1], bz = sj.pillars[0].gz[1];
@@ -104,9 +104,13 @@
       else rel.push('올해 지지가 일지와 합을 이룹니다. 좋은 인연을 만나거나 가정에 화합과 경사가 있습니다.');
     }
     if (rd === '원진') rel.push('올해 지지가 일지와 원진입니다. 가까운 사람과 서운함이 쌓이지 않도록 대화를 자주 하십시오.');
-    if (rb === '충') rel.push('올해 지지가 태어난 해(띠)를 충합니다. 집안·윗사람 일로 변화가 있을 수 있습니다.');
+    if (rb === '충' || (bz !== dz && zhyung(z, bz))) rel.push('올해 지지가 부모 자리(태어난 해)를 충·형합니다. 부모님·집안 어른의 건강에 큰 탈이 나거나 이별할 일이 생기기 쉬우니, 부모님 건강을 꼭 살피십시오.');
+    if (zhyung(z, dz)) { score -= 6; rel.push('올해 지지가 일지(나와 배우자 자리)를 형합니다. 몸을 다치거나 수술할 일, 가족의 건강 문제가 생기기 쉽습니다. 운전·계단·칼 같은 안전과 건강검진을 챙기십시오.'); }
+    { const mz = sj.pillars[1].gz[1]; if (mz !== dz && (zrel(z, mz) === '충' || zhyung(z, mz))) rel.push('올해 지지가 삶의 터전(월지)을 흔듭니다. 이사·이직·이민 같은 큰 이동이 생기기 쉬운 해입니다.'); }
     if (rb === '육합' || rb === '삼합') rel.push('띠와 올해가 합을 이루어 주변의 도움을 받기 쉽습니다.');
     const sj3 = samjae(bz, z);
+    if (sj3) { score -= 10; for (let i = rel.length - 1; i >= 0; i--) if (/경사|도움을 받기 쉽/.test(rel[i])) rel.splice(i, 1); rel.push('삼재 기간이라 이동이 잦고, 자잘하게 다치거나 몸에 탈이 나기 쉽습니다. 큰일은 서두르지 말고 건강과 안전을 먼저 챙기십시오.'); }
+    score = Math.max(5, Math.min(96, Math.round(score))); const good = score >= 55;
     const months = [];
     for (let i = 0; i < 12; i++) {
       const m = i + 2, yy = m > 12 ? year + 1 : year, mm = m > 12 ? m - 12 : m;
