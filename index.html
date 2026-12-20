@@ -165,6 +165,7 @@ footer{padding-bottom:90px!important}
 .ds .seal{width:72px;height:72px;margin:6px auto;border-radius:50%;display:grid;place-items:center;font:900 38px "Noto Serif KR",serif;color:#fff;background:var(--c)}
 .ds.g2{--c:var(--wood)}.ds.g1{--c:var(--earth)}.ds.g0{--c:var(--fire)}
 .ds b{font-size:18px}.ds p{margin:6px 0 0;font-size:14px;text-align:left}
+.dbook{margin-top:8px;text-align:left;border-top:1px dashed var(--line);padding-top:6px}.dbook summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--earth)}.dbook p{line-height:1.6}.dbook .dmemo{background:rgba(0,0,0,.04);border-radius:8px;padding:6px 8px}
 .hexes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
 .hx{border:1px solid var(--line);border-radius:14px;padding:10px 6px;background:var(--card)}
 .hx .lines{display:grid;gap:6px;width:76px;margin:8px auto}
@@ -1324,11 +1325,11 @@ function runDang() {
   const sum = good >= 3 ? '좋은 별이 많아 평생 복이 두터운 사주입니다.' : bad >= 2 ? '조심할 별이 있어 고비가 있으나, 그때를 알고 대비하면 넘길 수 있습니다.' : '좋은 때와 조심할 때가 고루 섞인 무난한 사주입니다.';
   const html = `<div class="card rp"><h2>당사주 (唐四柱)</h2>
     <p class="mute" style="margin:-4px 0 10px">${esc(nm)} · 음력 ${lu.getYear()}년 ${lu.getMonth() < 0 ? '윤' : ''}${lm}월 ${ld}일 · ${Luck.TTI[yz]}띠${hi != null ? ' · ' + E.SI[hi].k : ' · 시 모름'}</p>
-    <div class="dang">${r.map(x => `<div class="ds g${x.star[2]}"><div class="mute">${x.period[0]} · ${x.period[2]}</div><div class="seal">${x.star[1]}</div><b>${x.star[0]}</b> <span class="mute">${x.star[3]}</span><p><b style="font-size:16px">${X.spouseText(X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm), Luck.spouseWeak(dsj))}</b></p><p>${x.star[4]}</p><p class="mute" style="margin-top:6px">어울리는 일: ${X.DANG[x.star[1]].job}</p></div>`).join('')}</div>
+    <div class="dang">${r.map(x => `<div class="ds g${x.star[2]}"><div class="mute">${x.period[0]} · ${x.period[2]}</div><div class="seal">${x.star[1]}</div><b>${x.star[0]}</b> <span class="mute">${x.star[3]}</span><p><b style="font-size:16px">${X.spouseText(X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm), Luck.spouseWeak(dsj))}</b></p><p>${x.star[4]}</p><p class="mute" style="margin-top:6px">어울리는 일: ${X.DANG[x.star[1]].job}</p><details class="dbook"><summary>📖 교재 풀이 · ✍️ 요점</summary><p>${X.DANG[x.star[1]].book}</p><p class="dmemo">✍️ ${X.DANG[x.star[1]].memo}</p></details></div>`).join('')}</div>
     <h3 class="rp-h">평생 총평</h3><p>${sum}</p>
     <p class="mute">당사주는 태어난 해의 띠에서 시작해 음력 생월·생일·생시만큼 열두 별을 짚어 나가 초년·청년·중년·말년의 별을 정합니다.</p>
     ${copyHTML('당사주 풀이 글로 복사')}</div>`;
-  const txt = `【 당사주 】 ${nm} (음력 ${lu.getYear()}.${lm}.${ld}, ${Luck.TTI[yz]}띠)\n` + r.map(x => `◆ ${x.period[0]}(${x.period[2]}) — ${x.star[0]}(${x.star[1]}) ${x.star[3]}\n    ${X.spouseText(X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm), Luck.spouseWeak(dsj))} ${x.star[4]}`).join('\n') + `\n\n총평: ${sum}`;
+  const txt = `【 당사주 】 ${nm} (음력 ${lu.getYear()}.${lm}.${ld}, ${Luck.TTI[yz]}띠)\n` + r.map(x => `◆ ${x.period[0]}(${x.period[2]}) — ${x.star[0]}(${x.star[1]}) ${x.star[3]}\n    ${X.spouseText(X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm), Luck.spouseWeak(dsj))} ${x.star[4]}\n    [옛 풀이] ${X.soften(X.DANG[x.star[1]].book)}`).join('\n') + `\n\n총평: ${sum}`;
   const box = $('#dangout'); box.innerHTML = html;
   const ci = r.filter(x => x.star[2] === 0).map(x => ({ t: `${x.period[0]}(${x.period[2]}) — ${x.star[0]}`, d: s1(X.spouseText(X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm), Luck.spouseWeak(dsj))) }));
   const ct = addCaut(box, ci, '조심할 별이 든 시기를 미리 알고 몸과 재물을 지키면 그 고비를 무난히 넘깁니다.');
