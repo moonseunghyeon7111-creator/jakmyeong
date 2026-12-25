@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>소도운명</title>
-<meta name="claude:search" content="사주와 음양오행으로 운명을 풀이하는 상담용 앱입니다. 이름 감명과 작명, 영어 이름 풀이, 궁합, 1년 신수, 당사주, 매화역수를 한 화면에서 보고 손님 사주를 저장해 둘 수 있습니다. 오방색을 쓴 명리 상담표 모양입니다.">
+<meta name="claude:search" content="사주와 음양오행으로 운명을 풀이하는 상담용 앱입니다. 이름 감명과 작명, 영어 이름 풀이, 궁합, 1년 신수, 당사주, 매화역수, 굿 택일을 한 화면에서 보고 손님 사주를 저장해 둘 수 있습니다. 오방색을 쓴 명리 상담표 모양입니다.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#8e1f1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -243,9 +243,9 @@ details.more[open]>summary{border-bottom:0}
 </section>
 <div class="tabs" id="tabs" role="navigation" aria-label="기능 선택">
   <h2 class="steph"><span class="stepn">2</span> 무엇을 볼까요?</h2>
-  <div class="grp"><button type="button" class="gb gname" data-g="name" aria-pressed="false"><span class="gi" aria-hidden="true">名</span><span><b>이름</b><small>작명 · 감명 · 영어이름</small></span></button><button type="button" class="gb gluck" data-g="luck" aria-pressed="false"><span class="gi" aria-hidden="true">運</span><span><b>운세</b><small>사주 · 일진 · 궁합 · 신수 · 당사주 · 매화</small></span></button><button type="button" class="gb gsave" id="svbtn" aria-pressed="false"><span class="gi" aria-hidden="true">錄</span><span><b>저장 목록</b><small>저장한 손님 사주</small></span></button></div>
+  <div class="grp"><button type="button" class="gb gname" data-g="name" aria-pressed="false"><span class="gi" aria-hidden="true">名</span><span><b>이름</b><small>작명 · 감명 · 영어이름</small></span></button><button type="button" class="gb gluck" data-g="luck" aria-pressed="false"><span class="gi" aria-hidden="true">運</span><span><b>운세</b><small>사주 · 일진 · 궁합 · 신수 · 당사주 · 매화 · 택일</small></span></button><button type="button" class="gb gsave" id="svbtn" aria-pressed="false"><span class="gi" aria-hidden="true">錄</span><span><b>저장 목록</b><small>저장한 손님 사주</small></span></button></div>
   <div class="sub sname" id="sub-name" hidden><button type="button" data-v="jak" aria-pressed="false">작명</button><button type="button" data-v="gam" aria-pressed="false">감명</button><button type="button" data-v="eng" aria-pressed="false">영어이름</button></div>
-  <div class="sub sluck" id="sub-luck" hidden><button type="button" data-v="saju" aria-pressed="false">사주</button><button type="button" data-v="iljin" aria-pressed="false">일진·주간</button><button type="button" data-v="gung" aria-pressed="false">궁합</button><button type="button" data-v="sinsu" aria-pressed="false">한해 신수</button><button type="button" data-v="dang" aria-pressed="false">당사주</button><button type="button" data-v="mae" aria-pressed="false">매화역수</button></div>
+  <div class="sub sluck" id="sub-luck" hidden><button type="button" data-v="saju" aria-pressed="false">사주</button><button type="button" data-v="iljin" aria-pressed="false">일진·주간</button><button type="button" data-v="gung" aria-pressed="false">궁합</button><button type="button" data-v="sinsu" aria-pressed="false">한해 신수</button><button type="button" data-v="dang" aria-pressed="false">당사주</button><button type="button" data-v="mae" aria-pressed="false">매화역수</button><button type="button" data-v="taek" aria-pressed="false">굿 택일</button></div>
 </div>
 <section class="card" id="incard" aria-labelledby="h-in">
   <h2 id="h-in">이름 입력</h2>
@@ -287,6 +287,22 @@ details.more[open]>summary{border-bottom:0}
     <h3 class="rp-h">일진 · 한 주 운세</h3>
     <label class="f" for="ijdate">볼 날짜</label><input id="ijdate" type="date">
     <p class="mute" style="margin:6px 0 0">위에 넣은 사주로 그날의 일진과 그날부터 7일 동안의 운세를 봅니다. 하루 기운은 가벼운 참고용입니다.</p>
+  </div>
+  <div id="taekopt" hidden>
+    <h3 class="rp-h">굿 택일</h3>
+    <p class="mute" style="margin:0">위에 넣은 생년월일과 성별로 생기복덕을 보아, 굿하기 좋은 가장 가까운 날을 골라 드립니다. 일진은 조지아 날짜로 봅니다.</p>
+    <label class="f" for="tkdate">언제부터 찾을까요?</label><input id="tkdate" type="date">
+    <div class="qpills" id="tkq"><button type="button" data-q="0">오늘부터</button><button type="button" data-q="7">일주일 뒤부터</button><button type="button" data-q="m">다음 달부터</button></div>
+    <label class="f" for="tkpick">같이 볼 분 (부부·가족, 선택)</label><select id="tkpick" aria-label="저장 목록에서 같이 볼 분 고르기"></select>
+    <details id="tknew" style="margin-top:6px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">저장 안 된 분 직접 넣기</summary>
+      <input id="tkl" placeholder="이름·메모 (예: 남편)" autocomplete="off" aria-label="같이 볼 분 이름">
+      <div class="seg" id="tkcal" style="margin-top:8px"><button type="button" data-v="solar" aria-pressed="true">양력</button><button type="button" data-v="lunar" aria-pressed="false">음력</button></div>
+      <div class="grid3" style="margin-top:8px"><input id="tky" inputmode="numeric" placeholder="년 (1985)" aria-label="같이 볼 분 출생 년도"><input id="tkm" inputmode="numeric" placeholder="월" aria-label="같이 볼 분 출생 월"><input id="tkd" inputmode="numeric" placeholder="일" aria-label="같이 볼 분 출생 일"></div>
+      <label class="chk" id="tkleapw" hidden><input type="checkbox" id="tkleap"> 윤달</label>
+      <div class="seg" id="tksex" style="margin-top:8px"><button type="button" data-v="m" aria-pressed="false">남자</button><button type="button" data-v="f" aria-pressed="false">여자</button></div>
+      <div class="row"><button class="ghost" id="tkadd" type="button">같이 보기에 넣기</button></div>
+    </details>
+    <div class="tkp" id="tkp"></div><p class="mute" id="tkmsg" style="margin:6px 0 0" aria-live="polite"></p>
   </div>
   <div id="sinsuopt" hidden>
     <h3 class="rp-h">한해 신수</h3>
@@ -335,7 +351,7 @@ details.more[open]>summary{border-bottom:0}
     <p class="mute" style="margin:8px 0 0">영어 이름은 한글 표기로 발음오행과 한글 획수 수리(ㄱ 1획, ㅁ 3획, ㅂ 4획 등 교과서 필순 기준)를 보고, 이름 뜻으로 오행(빛·사랑=火, 물·지혜·평화=水, 나무·꽃·은혜=木, 땅·왕·믿음=土, 보석·강인·승리=金)을 정해 사주와 맞춰 봅니다. 성도 한글 획수로 셉니다.</p>
   </div>
   <p id="err" role="alert"></p>
-  <div class="row"><button class="btn" id="go" type="button">감명하기</button><button class="btn" id="jakgo" type="button" hidden>이름 추천받기</button><button class="btn" id="enggo" type="button" hidden>영어 이름 풀이하기</button><button class="btn" id="gunggo" type="button" hidden>궁합 보기</button><button class="btn" id="sajugo" type="button" hidden>사주 풀이 보기</button><button class="btn" id="iljingo" type="button" hidden>일진 보기</button><button class="btn" id="sinsugo" type="button" hidden>한해 신수 보기</button><button class="btn" id="danggo" type="button" hidden>당사주 보기</button><button class="ghost" id="ex" type="button">예시 넣기</button></div>
+  <div class="row"><button class="btn" id="go" type="button">감명하기</button><button class="btn" id="jakgo" type="button" hidden>이름 추천받기</button><button class="btn" id="enggo" type="button" hidden>영어 이름 풀이하기</button><button class="btn" id="gunggo" type="button" hidden>궁합 보기</button><button class="btn" id="sajugo" type="button" hidden>사주 풀이 보기</button><button class="btn" id="iljingo" type="button" hidden>일진 보기</button><button class="btn" id="taekgo" type="button" hidden>좋은 날 찾기</button><button class="btn" id="sinsugo" type="button" hidden>한해 신수 보기</button><button class="btn" id="danggo" type="button" hidden>당사주 보기</button><button class="ghost" id="ex" type="button">예시 넣기</button></div>
 </section>
 
 <style>
@@ -423,6 +439,22 @@ details.more[open]>summary{border-bottom:0}
 <section id="gungout" hidden aria-live="polite"></section>
 <section id="sajuout" hidden aria-live="polite"></section>
 <section id="iljinout" hidden aria-live="polite"></section>
+<style>
+#taekopt,#taekout{word-break:keep-all;overflow-wrap:anywhere}
+.tkp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tkp button{min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid light-dark(#2b6a4d,#3f8f69);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.tkl{display:grid;gap:10px;margin:10px 0}
+.tkc{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px;background:var(--card)}
+.tkc.g2{--c:light-dark(#2b6a4d,#3f8f69)}.tkc.g1{--c:var(--earth)}
+.tkc .dt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tkc .dt b{font:900 21px/1.3 "Noto Serif KR",serif}
+.tkc p{margin:4px 0 0}
+.tkm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tkm span{font-size:14px;font-weight:700;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line)}
+.tkm .ok{background:light-dark(#e3efe8,#24382e);color:light-dark(#2b6a4d,#8fd0ae);border-color:transparent}
+.tkm .no{background:light-dark(#fff4ec,#2e1f17);color:light-dark(#b03a08,#f4a37f);border-color:light-dark(#c2410c,#f08a5d)}
+</style>
+<section id="taekout" hidden aria-live="polite"></section>
 <section id="sinsuout" hidden aria-live="polite"></section>
 <section id="dangout" hidden aria-live="polite"></section>
 <section class="card" id="maecard" hidden>
@@ -457,6 +489,7 @@ details.more[open]>summary{border-bottom:0}
 <script src="en_names.js"></script>
 <script src="luck.js"></script>
 <script src="explain.js"></script>
+<script src="taegil.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -579,10 +612,14 @@ function siLabel() {
 const LON = 127.5; // 한국 시간 기준 (자시 밤 11:30부터)
 ['change', 'input'].forEach(ev => $('#bt').addEventListener(ev, siLabel));
 
+// 음력 생일 → 양력: 중국 음력이 아니라 한국 음력(천문연구원 기준)으로 바꿉니다
+const korSolar = (y, m, d, leap) => { const n = Taegil.fromLunar(y, m, d, !!leap); return n == null ? null : Taegil.ymd(n); };
+const korLunar = (y, m, d) => Taegil.lunar(Taegil.num(y, m, d));
+const yearZhi = y => '子丑寅卯辰巳午未申酉戌亥'[(((y - 4) % 12) + 12) % 12];
 function solarDate() {
   const y = +$('#by').value, m = +$('#bm').value, d = +$('#bd').value;
   if (!y || !m || !d) return null;
-  if (st.cal === 'lunar') { try { const s = Lunar.fromYmd(y, $('#leap').checked ? -m : m, d).getSolar(); return [s.getYear(), s.getMonth(), s.getDay()]; } catch (e) { return null; } }
+  if (st.cal === 'lunar') return korSolar(y, m, d, $('#leap').checked);
   return [y, m, d];
 }
 ['#by', '#bm', '#bd', '#leap'].forEach(s => $(s).addEventListener('change', siLabel));
@@ -856,7 +893,7 @@ $('#jakout').addEventListener('click', e => {
   }
 });
 $('#jakgo').addEventListener('click', runJak);
-const GROUP = { gam: 'name', jak: 'name', eng: 'name', saju: 'luck', iljin: 'luck', gung: 'luck', sinsu: 'luck', dang: 'luck', mae: 'luck' };
+const GROUP = { gam: 'name', jak: 'name', eng: 'name', saju: 'luck', iljin: 'luck', gung: 'luck', sinsu: 'luck', dang: 'luck', mae: 'luck', taek: 'luck' };
 st.lastIn = { name: 'gam', luck: 'saju' };
 function setMode(m) {
   st.mode = m;
@@ -868,15 +905,15 @@ function setMode(m) {
   $('#h-in').textContent = { gam: '감명할 이름', jak: '작명 조건', eng: '영어 이름' }[m] || ''; $('#h-in').hidden = !$('#h-in').textContent;
   $('#tabs').querySelectorAll('button[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === grp));
   $('#sub-name').hidden = grp !== 'name'; $('#sub-luck').hidden = grp !== 'luck'; $('#tabs').querySelector('.steph').hidden = false;
-  const gu = m === 'gung', luckIn = ['saju', 'iljin', 'gung', 'sinsu', 'dang'].includes(m), mae = m === 'mae';
+  const gu = m === 'gung', luckIn = ['saju', 'iljin', 'gung', 'sinsu', 'dang', 'taek'].includes(m), mae = m === 'mae';
   $('#gungopt').hidden = !gu; $('#gunggo').hidden = !gu; $('#gungout').hidden = !gu || !$('#gungout').innerHTML;
-  [['saju', '#sajuopt', '#sajugo', '#sajuout'], ['iljin', '#iljinopt', '#iljingo', '#iljinout'], ['sinsu', '#sinsuopt', '#sinsugo', '#sinsuout'], ['dang', '#dangopt', '#danggo', '#dangout']].forEach(([k, o, b, out]) => { $(o).hidden = m !== k; $(b).hidden = m !== k; $(out).hidden = m !== k || !$(out).innerHTML; });
+  [['saju', '#sajuopt', '#sajugo', '#sajuout'], ['iljin', '#iljinopt', '#iljingo', '#iljinout'], ['sinsu', '#sinsuopt', '#sinsugo', '#sinsuout'], ['dang', '#dangopt', '#danggo', '#dangout'], ['taek', '#taekopt', '#taekgo', '#taekout']].forEach(([k, o, b, out]) => { $(o).hidden = m !== k; $(b).hidden = m !== k; $(out).hidden = m !== k || !$(out).innerHTML; });
   $('#maecard').hidden = !mae; $('#maeout').hidden = !mae || !$('#maeout').innerHTML;
-  document.querySelector('#incard .grid2').hidden = luckIn; if (gu) fillPicks();
+  document.querySelector('#incard .grid2').hidden = luckIn; if (gu) fillPicks(); if (m === 'taek') tkFill();
   const j = m === 'jak', g = m === 'gam', en = m === 'eng';
   $('#givw').hidden = !g; $('#jakopt').hidden = !j; $('#jakgo').hidden = !j; $('#go').hidden = !g; $('#ex').hidden = !g;
   const sv = m === 'save';
-  $('#incard').hidden = sv || mae; $('#savelist').hidden = !sv; if (sv) { $('#sajuout').hidden = true; $('#sinsuout').hidden = true; $('#dangout').hidden = true; $('#maeout').hidden = true; $('#gungout').hidden = true; $('#out').hidden = true; $('#jakout').hidden = true; $('#englist').hidden = true; $('#engout').hidden = true; renderSaved(); }
+  $('#incard').hidden = sv || mae; $('#savelist').hidden = !sv; if (sv) { $('#sajuout').hidden = true; $('#sinsuout').hidden = true; $('#taekout').hidden = true; $('#dangout').hidden = true; $('#maeout').hidden = true; $('#gungout').hidden = true; $('#out').hidden = true; $('#jakout').hidden = true; $('#englist').hidden = true; $('#engout').hidden = true; renderSaved(); }
   $('#engopt').hidden = !en; $('#enggo').hidden = !en; $('#pick').hidden = en || luckIn;
   $('#out').hidden = !g || !$('#out').innerHTML; $('#jakout').hidden = !j || !$('#jakout').innerHTML;
   $('#englist').hidden = !en || !$('#englist').innerHTML; $('#engout').hidden = !en || !$('#engout').innerHTML;
@@ -975,7 +1012,7 @@ function clientSnap() { return { sur: $('#sur').value.trim(), cal: st.cal, by: $
 function recSaju(r) {
   let y = +r.by, m = +r.bm, d = +r.bd; if (!y || !m || !d) return null;
   try {
-    if (r.cal === 'lunar') { const so = Lunar.fromYmd(y, r.leap ? -m : m, d).getSolar(); y = so.getYear(); m = so.getMonth(); d = so.getDay(); }
+    if (r.cal === 'lunar') { const so = korSolar(y, m, d, r.leap); if (!so) return null; [y, m, d] = so; }
     const known = r.tmode === 'clock' && !!r.bt, [hh, mm] = known ? r.bt.split(':').map(Number) : [12, 0];
     return E.saju({ cal: 'solar', y, m, d, timeKnown: known, hh, mm, branch: r.tmode === 'branch' ? +r.branch : null, lon: LON, tz: E.koreaTz(y, m, d), dst: false, sect: +r.sect || 1, gender: r.gender || '' }, window);
   } catch (e) { return null; }
@@ -1002,7 +1039,7 @@ function loadClient(r, mode) {
   [['#cal', 'cal', r.cal || 'solar'], ['#tmode', 'tmode', r.tmode || 'clock'], ['#gender', 'gender', r.gender || '']].forEach(([id, k, v]) => { st[k] = v; $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); });
   $('#leapw').hidden = st.cal !== 'lunar'; $('#tclock').hidden = st.tmode !== 'clock'; $('#tbranch').hidden = st.tmode !== 'branch';
   $('#clabel').value = r.label; st.curId = r.id; $('#savenew').hidden = false; $('#savebtn').textContent = '저장 (고친 내용 덮어쓰기)'; $('#savemsg').textContent = r.gender ? `'${r.label}' 불러왔습니다.` : `'${r.label}' 불러왔습니다. 성별이 저장되어 있지 않습니다. 남자·여자를 한 번만 눌러 주시면 저장되어 다음부터는 고르지 않아도 됩니다.`;
-  ['#out', '#jakout', '#englist', '#engout', '#gungout', '#sajuout', '#iljinout', '#sinsuout', '#dangout'].forEach(x => $(x).innerHTML = '');
+  ['#out', '#jakout', '#englist', '#engout', '#gungout', '#sajuout', '#iljinout', '#sinsuout', '#dangout', '#taekout'].forEach(x => $(x).innerHTML = ''); st.tkx = [];
   setMode(mode); siLabel(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 const TMLBL = r => r.tmode === 'branch' ? E.SI[+r.branch].k : r.tmode === 'clock' && r.bt ? r.bt : '시간 모름';
@@ -1015,7 +1052,7 @@ function renderSaved() {
       <div>${r.sur ? esc(r.sur) + '씨 · ' : ''}${r.gender === 'm' ? '남 · ' : r.gender === 'f' ? '여 · ' : ''}${r.cal === 'lunar' ? '음력' + (r.leap ? '(윤달)' : '') : '양력'} ${esc(r.by)}.${esc(r.bm)}.${esc(r.bd)} · ${esc(TMLBL(r))}</div>
       ${sj ? `<div class="svi-gz">${sj.pillars.map(p => p.gz).filter(Boolean).map(g => `<span>${g}</span>`).join(' ')}</div><div class="mute" style="font-size:14px">${sj.label} · 용신 ${sj.yong} · 희신 ${sj.hee} · 기신 ${sj.gi}</div>` : ''}
       ${r.gender ? '' : `<div class="warn" style="margin:6px 0">성별이 저장되어 있지 않습니다. 한 번만 골라 주십시오. <button class="ghost" type="button" data-sg="m">♂ 남자</button> <button class="ghost" type="button" data-sg="f">♀ 여자</button></div>`}
-      <div class="acts"><button class="ghost" type="button" data-go="gam">감명</button><button class="ghost" type="button" data-go="jak">작명</button><button class="ghost" type="button" data-go="eng">영어이름</button><button class="ghost" type="button" data-go="saju">사주</button><button class="ghost" type="button" data-go="iljin">일진</button><button class="ghost" type="button" data-go="gung">궁합</button><button class="ghost" type="button" data-go="sinsu">한해 신수</button><button class="ghost" type="button" data-go="dang">당사주</button><button class="ghost del" type="button" data-del="1">삭제</button></div></div>`; }).join('');
+      <div class="acts"><button class="ghost" type="button" data-go="gam">감명</button><button class="ghost" type="button" data-go="jak">작명</button><button class="ghost" type="button" data-go="eng">영어이름</button><button class="ghost" type="button" data-go="saju">사주</button><button class="ghost" type="button" data-go="iljin">일진</button><button class="ghost" type="button" data-go="gung">궁합</button><button class="ghost" type="button" data-go="sinsu">한해 신수</button><button class="ghost" type="button" data-go="dang">당사주</button><button class="ghost" type="button" data-go="taek">굿 택일</button><button class="ghost del" type="button" data-del="1">삭제</button></div></div>`; }).join('');
 }
 $('#svq').addEventListener('input', renderSaved);
 $('#svl').addEventListener('click', e => {
@@ -1236,7 +1273,7 @@ $('#ijdate').value = ymdStr(todayYmd());
 function snapSaju(r) {
   const y = +r.by, m = +r.bm, d = +r.bd; if (!y || !m || !d || !r.gender) return null;
   let sd = [y, m, d];
-  if (r.cal === 'lunar') { try { const x = Lunar.fromYmd(y, r.leap ? -m : m, d).getSolar(); sd = [x.getYear(), x.getMonth(), x.getDay()]; } catch (e) { return null; } }
+  if (r.cal === 'lunar') { sd = korSolar(y, m, d, r.leap); if (!sd) return null; }
   const known = r.tmode === 'clock' && !!r.bt; const [hh, mm] = known ? r.bt.split(':').map(Number) : [12, 0];
   return E.saju({ cal: 'solar', y: sd[0], m: sd[1], d: sd[2], timeKnown: known, hh, mm, branch: r.tmode === 'branch' ? +r.branch : null, lon: LON, tz: E.koreaTz(...sd), dst: false, sect: +(r.sect || 1), gender: r.gender }, window);
 }
@@ -1314,7 +1351,8 @@ function showDaily() {
 function runDang() {
   $('#err').textContent = '';
   const sd = solarDate(); if (!sd) { $('#err').textContent = '생년월일을 먼저 넣어 주세요.'; return; }
-  const lu = Solar.fromYmd(sd[0], sd[1], sd[2]).getLunar(), lm = Math.abs(lu.getMonth()), ld = lu.getDay(), yz = lu.getYearZhi();
+  const lu = korLunar(...sd); if (!lu) { $('#err').textContent = '생년월일을 확인해 주세요.'; return; }
+  const lm = lu.m, ld = lu.d, yz = yearZhi(lu.y);
   let hi = null;
   if (st.tmode === 'branch') hi = +$('#branch').value;
   else if (st.tmode === 'clock' && $('#bt').value) { const [h, mi] = $('#bt').value.split(':').map(Number); hi = E.branchOfMin(((h * 60 + mi - 30) % 1440 + 1440) % 1440); }
@@ -1324,31 +1362,99 @@ function runDang() {
   const good = r.filter(x => x.star[2] === 2).length, bad = r.filter(x => x.star[2] === 0).length;
   const sum = good >= 3 ? '좋은 별이 많아 평생 복이 두터운 사주입니다.' : bad >= 2 ? '조심할 별이 있어 고비가 있으나, 그때를 알고 대비하면 넘길 수 있습니다.' : '좋은 때와 조심할 때가 고루 섞인 무난한 사주입니다.';
   const html = `<div class="card rp"><h2>당사주 (唐四柱)</h2>
-    <p class="mute" style="margin:-4px 0 10px">${esc(nm)} · 음력 ${lu.getYear()}년 ${lu.getMonth() < 0 ? '윤' : ''}${lm}월 ${ld}일 · ${Luck.TTI[yz]}띠${hi != null ? ' · ' + E.SI[hi].k : ' · 시 모름'}</p>
+    <p class="mute" style="margin:-4px 0 10px">${esc(nm)} · 음력 ${lu.y}년 ${lu.leap ? '윤' : ''}${lm}월 ${ld}일 · ${Luck.TTI[yz]}띠${hi != null ? ' · ' + E.SI[hi].k : ' · 시 모름'}</p>
     <div class="dang">${r.map(x => `<div class="ds g${x.star[2]}"><div class="mute">${x.period[0]} · ${x.period[2]}</div><div class="seal">${x.star[1]}</div><b>${x.star[0]}</b> <span class="mute">${x.star[3]}</span><p><b style="font-size:16px">${X.spouseText(X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm), Luck.spouseWeak(dsj))}</b></p><p>${x.star[4]}</p><p class="mute" style="margin-top:6px">어울리는 일: ${X.DANG[x.star[1]].job}</p><details class="dbook"><summary>📖 교재 풀이 · ✍️ 요점</summary><p>${X.DANG[x.star[1]].book}</p><p class="dmemo">✍️ ${X.DANG[x.star[1]].memo}</p></details></div>`).join('')}</div>
     <h3 class="rp-h">평생 총평</h3><p>${sum}</p>
     <p class="mute">당사주는 태어난 해의 띠에서 시작해 음력 생월·생일·생시만큼 열두 별을 짚어 나가 초년·청년·중년·말년의 별을 정합니다.</p>
     ${copyHTML('당사주 풀이 글로 복사')}</div>`;
-  const txt = `【 당사주 】 ${nm} (음력 ${lu.getYear()}.${lm}.${ld}, ${Luck.TTI[yz]}띠)\n` + r.map(x => `◆ ${x.period[0]}(${x.period[2]}) — ${x.star[0]}(${x.star[1]}) ${x.star[3]}\n    ${X.spouseText(X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm), Luck.spouseWeak(dsj))} ${x.star[4]}\n    [옛 풀이] ${X.soften(X.DANG[x.star[1]].book)}`).join('\n') + `\n\n총평: ${sum}`;
+  const txt = `【 당사주 】 ${nm} (음력 ${lu.y}.${lu.leap ? '윤' : ''}${lm}.${ld}, ${Luck.TTI[yz]}띠)\n` + r.map(x => `◆ ${x.period[0]}(${x.period[2]}) — ${x.star[0]}(${x.star[1]}) ${x.star[3]}\n    ${X.spouseText(X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm), Luck.spouseWeak(dsj))} ${x.star[4]}\n    [옛 풀이] ${X.soften(X.DANG[x.star[1]].book)}`).join('\n') + `\n\n총평: ${sum}`;
   const box = $('#dangout'); box.innerHTML = html;
   const ci = r.filter(x => x.star[2] === 0).map(x => ({ t: `${x.period[0]}(${x.period[2]}) — ${x.star[0]}`, d: s1(X.spouseText(X.childText(X.DANG[x.star[1]].p[PIDX(x.period[0])], cm), Luck.spouseWeak(dsj))) }));
   const ct = addCaut(box, ci, '조심할 별이 든 시기를 미리 알고 몸과 재물을 지키면 그 고비를 무난히 넘깁니다.');
   box.hidden = false; copyBtn(box, txt + ct); box.scrollIntoView({ behavior: 'smooth' });
 }
 $('#danggo').addEventListener('click', runDang);
+
+/* ================= 굿 택일 ================= */
+const TG = Taegil;
+st.tkx = []; st.tkcal = 'solar'; st.tksex = '';
+// 조지아(미국 동부) 오늘 날짜
+const gaToday = () => { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date()).forEach(x => p[x.type] = +x.value); return TG.num(p.year, p.month, p.day); };
+$('#tkdate').value = ymdStr(TG.ymd(gaToday()));
+// 생년월일 → 날짜번호. 음력은 한국 음력으로 바꿉니다
+function tkPerson(r, label) {
+  const y = +r.by, m = +r.bm, d = +r.bd, who = label ? `'${label}' ` : '';
+  if (!y || !m || !d) throw who + '생년월일을 먼저 넣어 주십시오.';
+  if (r.gender !== 'm' && r.gender !== 'f') throw who + '성별(남자·여자)을 골라 주십시오.';
+  let n; if (r.cal === 'lunar') n = TG.fromLunar(y, m, d, !!r.leap); else { n = TG.num(y, m, d); if (TG.ymd(n).join() !== [y, m, d].join()) n = null; }
+  if (n == null || !TG.lunar(n)) throw who + '생년월일을 확인해 주십시오. (음력 날짜가 맞는지, 윤달인지도 확인)';
+  return { label, n, sex: r.gender };
+}
+function tkFill() {
+  const L = getClients().filter(r => r.id !== st.curId && !st.tkx.some(x => x.id === r.id));
+  $('#tkpick').innerHTML = `<option value="">저장 목록에서 고르기 (${L.length}명)</option>` + L.map(r => `<option value="${esc(r.id)}">${esc(r.label)} · ${esc(r.by)}.${esc(r.bm)}.${esc(r.bd)}</option>`).join('');
+  $('#tkp').innerHTML = st.tkx.map((r, i) => `<button type="button" data-i="${i}" aria-label="${esc(r.label)} 빼기">${esc(r.label)} (${r.gender === 'm' ? '남' : '여'}) ✕</button>`).join('');
+}
+function tkAdd(r) {
+  try { tkPerson(r, r.label); } catch (e) { $('#tkmsg').textContent = e; return false; }
+  st.tkx.push(r); $('#taekout').innerHTML = ''; $('#taekout').hidden = true; tkFill(); $('#tkmsg').textContent = `'${r.label}' 넣었습니다. 모두에게 좋은 날을 찾습니다. 이름을 누르면 빠집니다.`; return true;
+}
+segs('#tkcal', 'tkcal', () => { $('#tkleapw').hidden = st.tkcal !== 'lunar'; }); segs('#tksex', 'tksex');
+$('#tkpick').addEventListener('change', () => { const r = getClients().find(x => x.id === $('#tkpick').value); if (r && !tkAdd({ ...r })) $('#tkpick').value = ''; });
+$('#tkadd').addEventListener('click', () => {
+  const r = { label: $('#tkl').value.trim() || `같이 볼 분 ${st.tkx.length + 1}`, cal: st.tkcal, by: $('#tky').value, bm: $('#tkm').value, bd: $('#tkd').value, leap: st.tkcal === 'lunar' && $('#tkleap').checked, gender: st.tksex };
+  if (!tkAdd(r)) return;
+  ['#tkl', '#tky', '#tkm', '#tkd'].forEach(x => $(x).value = ''); $('#tkleap').checked = false; st.tksex = ''; $('#tksex').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); $('#tknew').open = false;
+});
+$('#tkp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.tkx.splice(+b.dataset.i, 1); $('#taekout').innerHTML = ''; $('#taekout').hidden = true; $('#tkmsg').textContent = ''; tkFill(); });
+$('#tkq').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = gaToday(); let n = t + (+b.dataset.q || 0);
+  if (b.dataset.q === 'm') { const [y, m] = TG.ymd(t); n = m === 12 ? TG.num(y + 1, 1, 1) : TG.num(y, m + 1, 1); } $('#tkdate').value = ymdStr(TG.ymd(n)); });
+function tkCard(x, now) {
+  const many = x.who.length > 1, far = x.n - now;
+  return `<div class="tkc g${x.g}"><div class="dt"><b>${x.y}년 ${x.m}월 ${x.d}일 (${x.wd})</b><span class="mute">${far === 0 ? '오늘' : far > 0 ? `${far}일 뒤` : `${-far}일 전`}</span></div>
+    <p>음력 ${x.l.leap ? '윤' : ''}${x.l.m}월 ${x.l.d}일 · 일진 <b class="serif">${x.gz}</b></p>
+    <p>${x.who.map(w => `${many ? esc(w.label) + ': ' : ''}<b>${w.k}일</b><span class="serif">(${TG.INFO[w.k].hj})</span>${many ? '' : ' — ' + TG.INFO[w.k].d}`).join('<br>')}</p>
+    <div class="tkm">${x.son ? `<span class="no">손 있는 날 (${x.son})</span>` : '<span class="ok">손 없는 날</span>'}${x.bokdan ? '<span class="no">복단일</span>' : ''}</div></div>`;
+}
+function runTaek() {
+  $('#err').textContent = '';
+  const box = $('#taekout'), nm = $('#clabel').value.trim() || '손님'; let P;
+  try { P = [tkPerson(clientSnap(), nm), ...st.tkx.map(r => tkPerson(r, r.label))]; } catch (m) { box.innerHTML = ''; box.hidden = true; $('#err').textContent = m; return; }
+  const [fy, fm, fd] = ($('#tkdate').value || ymdStr(TG.ymd(gaToday()))).split('-').map(Number), from = TG.num(fy, fm, fd), now = gaToday();
+  if (!TG.lunar(from) || fy > 2047) { box.innerHTML = ''; box.hidden = true; $('#err').textContent = '찾을 날짜를 확인해 주십시오. 2047년까지 볼 수 있습니다.'; return; }
+  const many = P.length > 1, r = TG.find(P, from), names = P.map(p => p.label).join(' · ');
+  const ages = P.map(p => `${p.label} ${TG.ageOn(p.n, from)}살`).join(' · ');
+  const list = (t, sub, L) => L.length ? `<h3 class="rp-h">${t}</h3><p class="mute" style="margin:0">${sub}</p><div class="tkl">${L.map(x => tkCard(x, now)).join('')}</div>` : '';
+  const none = !r.good.length && !r.fair.length;
+  const lead = none ? `${many ? '이분들은 생기복덕이 서로 어긋나, 모두가 화해일·절명일을 피할 수 있는 날이 없습니다. 굿의 중심이 되는 분을 기준으로 다시 찾아 보십시오.' : '맞는 날을 찾지 못했습니다.'}`
+    : !r.good.length ? '모두에게 똑같이 좋은 날(생기·천의·복덕)은 없습니다. 아래는 모두가 화해일·절명일을 피하는 날입니다.'
+    : '';
+  const html = `<div class="card rp"><h2>굿 택일 (擇日)</h2><p class="mute" style="margin:-4px 0 10px">${esc(ages)} · ${fy}년 ${fm}월 ${fd}일부터</p>
+    ${lead ? `<div class="warn">${lead}</div>` : ''}
+    ${list('가장 가까운 좋은 날', `${many ? '모두에게 ' : ''}생기일·천의일·복덕일인 날입니다. 손 있는 날과 복단일은 뒤에 놓았습니다.`, r.good)}
+    ${list('그다음, 손 없고 복단일도 아닌 좋은 날', '날을 조금 더 기다릴 수 있을 때 권하는 날입니다.', r.clean)}
+    ${r.fair.length ? `<details class="more" ${r.good.length ? '' : 'open'}><summary>차선으로 쓸 수 있는 날</summary><div><p class="mute" style="margin:0">화해일·절명일은 피했으나, 절체일·유혼일·귀혼일이 든 날입니다.</p><div class="tkl">${r.fair.map(x => tkCard(x, now)).join('')}</div></div></details>` : ''}
+    <p class="mute">나이는 우리 나이(설날에 한 살)로 셉니다. 손님께 말씀하시기 전에 마지막 결정은 직접 하십시오.</p>
+    ${none ? '' : copyHTML('택일 글로 복사')}</div>`;
+  const ln = x => `· ${x.y}년 ${x.m}월 ${x.d}일(${x.wd}) 음력 ${x.l.leap ? '윤' : ''}${x.l.m}월 ${x.l.d}일 ${x.gz}일 — ${x.who.map(w => (many ? w.label + ' ' : '') + w.k + '일').join(', ')}${x.son ? '' : ', 손 없는 날'}${x.bokdan ? ', 복단일' : ''}`;
+  const sec = (t, L) => L.length ? `\n◆ ${t}\n${L.map(ln).join('\n')}\n` : '';
+  const txt = `【 굿 택일 】 ${names}\n${fy}년 ${fm}월 ${fd}일부터 찾은 날입니다.\n` + sec('가장 가까운 좋은 날', r.good) + sec('그다음, 손 없고 복단일도 아닌 좋은 날', r.clean) + (r.good.length ? '' : sec('쓸 수 있는 날', r.fair));
+  box.innerHTML = html; box.hidden = false; if (!none) copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
+}
+$('#taekgo').addEventListener('click', runTaek);
 st.mway = 'now';
 segs('#mway', 'mway', () => { $('#mnums').hidden = st.mway !== 'num'; $('#mhint').textContent = st.mway === 'now' ? '지금 날짜(음력)와 시각으로 괘를 뽑습니다. 손님이 마음속으로 질문을 정한 순간에 누르세요.' : '손님이 떠오르는 숫자 두 개를 말하게 하세요. 첫째 숫자로 위 괘, 둘째 숫자로 아래 괘, 두 숫자와 지금 시각으로 움직이는 효를 정합니다.'; });
 const hexHTML = (t, o, mv) => { const h = o.hex; return `<div class="hx"><small>${t}</small><div class="lines">${[5, 4, 3, 2, 1, 0].map(i => `<div class="ln${mv === i + 1 ? ' mv' : ''}">${o.L[i] ? '<i></i>' : '<i></i><i></i>'}</div>`).join('')}</div><b>${h[2]}</b><small>${h[3]}</small></div>`; };
 function runMae() {
-  const now = new Date(), lu = Solar.fromDate(now).getLunar(), H = E.branchOfMin(now.getHours() * 60 + now.getMinutes()) + 1;
+  const now = new Date(), lu = korLunar(...todayYmd()), H = E.branchOfMin(now.getHours() * 60 + now.getMinutes()) + 1;
   let up, lo, mv, how;
   if (st.mway === 'num') {
     const a = parseInt($('#mn1').value, 10), b = parseInt($('#mn2').value, 10);
     if (!(a > 0) || !(b > 0)) { $('#maeout').innerHTML = '<div class="card"><p>숫자 두 개를 넣어 주세요.</p></div>'; $('#maeout').hidden = false; return; }
     up = a; lo = b; mv = a + b + H; how = `숫자 ${a}, ${b} + 지금 ${E.SI[H - 1].k}`;
   } else {
-    const Y = ZHI_IDX(lu.getYearZhi()) + 1, M = Math.abs(lu.getMonth()), D = lu.getDay();
-    up = Y + M + D; lo = Y + M + D + H; mv = lo; how = `음력 ${lu.getYearZhi()}년 ${M}월 ${D}일 ${E.SI[H - 1].k}`;
+    const Y = ZHI_IDX(yearZhi(lu.y)) + 1, M = lu.m, D = lu.d;
+    up = Y + M + D; lo = Y + M + D + H; mv = lo; how = `음력 ${yearZhi(lu.y)}년 ${M}월 ${D}일 ${E.SI[H - 1].k}`;
   }
   const r = Luck.maehwa(up, lo, mv), q = $('#mq').value.trim();
   const G = ['흉', '평', '길'], v = r.main[1] === 2 && r.byun.rel[1] >= 1 ? '길(吉) — 해도 좋습니다' : r.main[1] === 0 && r.byun.rel[1] === 0 ? '흉(凶) — 미루거나 다시 생각하십시오' : '반길(半吉) — 조건을 갖추면 됩니다';
@@ -1503,7 +1609,7 @@ function showGroup(g) {
   $('#svbtn').setAttribute('aria-pressed', 'false'); document.body.classList.remove('savemode');
   $('#sajucard').hidden = false; $('#sub-name').hidden = g !== 'name'; $('#sub-luck').hidden = g !== 'luck';
   $('#tabs').querySelector('.steph').hidden = false;
-  ['#incard', '#savelist', '#maecard', '#iljinout', '#out', '#jakout', '#gungout', '#sajuout', '#sinsuout', '#dangout', '#maeout', '#englist', '#engout'].forEach(id => { $(id).hidden = true; });
+  ['#incard', '#savelist', '#maecard', '#iljinout', '#out', '#jakout', '#gungout', '#sajuout', '#sinsuout', '#dangout', '#taekout', '#maeout', '#englist', '#engout'].forEach(id => { $(id).hidden = true; });
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.id === 'svbtn') return; if (b.dataset.g) showGroup(b.dataset.g); else { setMode(b.dataset.v); if (b.dataset.v === 'iljin') { runIljin(); return; } const t = $('#incard').hidden ? $('#maecard') : $('#incard'); if (!t.hidden) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
 /* ---------- 뒤로 가기: 휴대폰 뒤로 버튼·화면 버튼 모두 ---------- */
