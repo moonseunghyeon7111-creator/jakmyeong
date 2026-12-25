@@ -1,4 +1,4 @@
-// 소도운명 — 굿 택일 (생기복덕 · 복단일 · 손 있는 날)
+// 소도운명 — 굿 택일 (생기복덕 · 복단일 · 손 있는 날), 이사방위, 그해 정보
 // 음력은 한국천문연구원 기준 한국 음력 (1900~2049년)
 const Taegil = (() => {
   const Y0 = 1900, Y1 = 2049;
@@ -79,6 +79,42 @@ const Taegil = (() => {
     good.sort((a, b) => pen(a) - pen(b) || a.n - b.n); fair.sort((a, b) => pen(a) - pen(b) || a.n - b.n);
     return { good, fair, clean };
   }
-  return { num, ymd, lunar, fromLunar, gz, base, saenggi, INFO, xiu, bokdan, son, ageOn, day, find, Y0, Y1 };
+
+  /* ---------- 이사방위 (구궁) ---------- */
+  // 순서대로 1~9. g: 2 길 · 1 평 · 0 흉 (이사방위표 표시 그대로)
+  const STAR = [null,
+    { k: '천록', hj: '天祿', g: 2, d: '관록과 식록이 이른다' }, { k: '안손', hj: '眼損', g: 0, d: '안질과 손재수가 이른다' }, { k: '식신', hj: '食神', g: 2, d: '재수가 좋고 사업이 흥왕한다' },
+    { k: '징파', hj: '徵破', g: 1, d: '손재수 있고 사업이 잘 안된다' }, { k: '오귀', hj: '五鬼', g: 1, d: '질병과 상서롭지 못한 일이 생긴다' }, { k: '합식', hj: '合食', g: 2, d: '재물이 늘고 만사대길하다' },
+    { k: '진귀', hj: '進鬼', g: 1, d: '질병과 손재가 이른다' }, { k: '관인', hj: '官印', g: 2, d: '관직을 얻거나 관직이 영전된다' }, { k: '퇴식', hj: '退食', g: 0, d: '재산이 점차 줄어든다' }];
+  const GUNG = [null, '북', '서남', '동', '동남', '중앙', '서북', '서', '동북', '남'];
+  const w9 = v => ((v - 1) % 9 + 9) % 9 + 1;
+  // 가운데 별: 남자는 나이+2, 여자는 나이+1. 별은 중앙→서북→서→동북→남→북→서남→동→동남으로 돕니다. 몸진방은 가운데 별 번호의 궁입니다
+  function isa(age, sex) {
+    const c = w9(age + (sex === 'm' ? 2 : 1)), out = {};
+    for (let p = 1; p <= 9; p++) out[GUNG[p]] = { ...STAR[w9(c + p - 5)], mom: p === c };
+    return out;
+  }
+
+  /* ---------- 그해 정보 (연령표) ---------- */
+  const NAP = '해중금 노중화 대림목 노방토 검봉금 산두화 간하수 성두토 백납금 양류목 천중수 옥상토 벽력화 송백목 장류수 사중금 산하화 평지목 벽상토 금박금 복등화 천하수 대역토 차천금 상자목 대계수 사중토 천상화 석류목 대해수'.split(' ');
+  const yearGz = y => { const i = (((y - 4) % 60) + 60) % 60; return G[i % 10] + Z[i % 12]; };
+  const napeum = g => { for (let i = 0; i < 60; i++) if (G[i % 10] + Z[i % 12] === g) return NAP[i >> 1]; return ''; };
+  const ZD = { 子: '북', 丑: '동북', 寅: '동북', 卯: '동', 辰: '동남', 巳: '동남', 午: '남', 未: '서남', 申: '서남', 酉: '서', 戌: '서북', 亥: '서북' };
+  const pickZ = (z, m) => m[Object.keys(m).find(k => k.includes(z))];
+  function yearDirs(y) {
+    const z = yearGz(y)[1], i = Z.indexOf(z), at = k => Z[(i + k + 12) % 12];
+    return [
+      { k: '대장군', dir: pickZ(z, { 亥子丑: '서', 寅卯辰: '북', 巳午未: '동', 申酉戌: '남' }), d: '그쪽으로 집을 고치거나 크게 손대는 일을 꺼리는 방위' },
+      { k: '삼살', dir: pickZ(z, { 申子辰: '남', 亥卯未: '서', 寅午戌: '북', 巳酉丑: '동' }), d: '이사와 큰일을 꺼리는 방위' },
+      { k: '상문', dir: ZD[at(2)], z: at(2), d: '초상집 출입을 조심하는 방위' },
+      { k: '조객', dir: ZD[at(-2)], z: at(-2), d: '문상과 병문안을 조심하는 방위' }];
+  }
+  // 총운 표시: 2027년 정미년 연령표에서만 확인되어 그해만 씁니다 (나이 9살 주기)
+  const CHONG = { 2027: '○×◎◎△◎×△◎' }, CHN = { '◎': '대길', '○': '길', '△': '평', '×': '흉' };
+  const chongun = (y, age) => CHONG[y] && age >= 1 && age <= 100 ? { m: CHONG[y][age % 9], k: CHN[CHONG[y][age % 9]] } : null;
+  const ageIn = (birthN, y) => { const a = lunar(birthN); return a ? y - a.y + 1 : null; };
+  const newYear = y => y >= Y0 && y <= Y1 ? rec(y).start : null;
+
+  return { STAR, GUNG, isa, yearGz, napeum, yearDirs, chongun, ageIn, newYear, num, ymd, lunar, fromLunar, gz, base, saenggi, INFO, xiu, bokdan, son, ageOn, day, find, Y0, Y1 };
 })();
 if (typeof module !== 'undefined') module.exports = Taegil;
