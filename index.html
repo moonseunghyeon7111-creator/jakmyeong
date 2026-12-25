@@ -1436,7 +1436,7 @@ function tkCard(x, now) {
   return `<div class="tkc g${x.g}"><div class="dt"><b>${x.y}년 ${x.m}월 ${x.d}일 (${x.wd})</b><span class="mute">${far === 0 ? '오늘' : far > 0 ? `${far}일 뒤` : `${-far}일 전`}</span></div>
     <p>음력 ${x.l.leap ? '윤' : ''}${x.l.m}월 ${x.l.d}일 · 일진 <b class="serif">${x.gz}</b></p>
     <p>${x.who.map(w => `${many ? esc(w.label) + ': ' : ''}<b>${w.k}일</b><span class="serif">(${TG.INFO[w.k].hj})</span>${many ? '' : ' — ' + TG.INFO[w.k].d}`).join('<br>')}</p>
-    <div class="tkm">${x.son ? `<span class="no">손 있는 날 (${x.son})</span>` : '<span class="ok">손 없는 날</span>'}${x.bokdan ? '<span class="no">복단일</span>' : ''}</div></div>`;
+    <div class="tkm">${x.son ? `<span class="no">손 있는 날</span>` : '<span class="ok">손 없는 날</span>'}${x.bokdan ? '<span class="no">복단일</span>' : ''}</div></div>`;
 }
 function runTaek() {
   $('#err').textContent = '';
@@ -1471,22 +1471,21 @@ const dstr = n => { const [y, m, d] = TG.ymd(n); return `${y}년 ${m}월 ${d}일
 function yInfo(r, bgz, y) {
   let p; try { p = tkPerson(r, ''); } catch (e) { return null; }
   const age = TG.ageIn(p.n, y); if (!(age > 0)) return null;
-  const sj3 = Luck.samjae(bgz[1], TG.yearGz(y)[1]), ch = TG.chongun(y, age), dirs = TG.yearDirs(y);
-  const dn = x => `${x.dir}쪽${x.z ? `(${x.z})` : ''}`;
+  const sj3 = Luck.samjae(bgz[1], TG.yearGz(y)[1]), dirs = TG.yearDirs(y);
+  const dn = x => `${x.dir}쪽${x.z ? `(${x.z})` : x.z3 ? ` (${x.z3}, 나침반 ${x.deg})` : ''}`;
   const html = `<div class="card rp yinfo"><h2>${y}년 ${TG.yearGz(y)}년 그해 정보</h2><dl class="yin">
     <dt>나이</dt><dd>${age}살 <span class="mute">(설날부터)</span></dd>
     <dt>띠 · 생년</dt><dd>${Luck.TTI[bgz[1]]}띠 · <span class="serif">${bgz}</span>생</dd>
     <dt>납음</dt><dd>${TG.napeum(bgz)}</dd>
     <dt>삼재</dt><dd>${sj3 || '삼재 아님'} <span class="mute">(입춘부터)</span></dd>
-    <dt>총운</dt><dd>${ch ? `${ch.m} ${ch.k}` : '<span class="mute">자료 없음 (2027년만 있습니다)</span>'}</dd>
-    ${dirs.map(x => `<dt>${x.k}방</dt><dd>${dn(x)} <span class="mute">${x.d}</span></dd>`).join('')}</dl></div>`;
-  const txt = `◆ ${y}년 그해 정보\n나이 ${age}살 · ${Luck.TTI[bgz[1]]}띠 · 납음 ${TG.napeum(bgz)}\n삼재: ${sj3 || '아님'}${ch ? `\n총운: ${ch.k}` : ''}\n${dirs.map(x => `${x.k}방 ${x.dir}쪽`).join(' · ')}\n`;
+    ${dirs.map(x => `<dt>${x.k}방</dt><dd>${dn(x)} <span class="mute">${x.d}${x.half ? `. ${x.half.join('·')}은 ${x.dir}쪽에 붙은 절반만 해당합니다` : ''}</span></dd>`).join('')}</dl></div>`;
+  const txt = `◆ ${y}년 그해 정보\n나이 ${age}살 · ${Luck.TTI[bgz[1]]}띠 · 납음 ${TG.napeum(bgz)}\n삼재: ${sj3 || '아님'}\n${dirs.map(x => `${x.k}방 ${x.dir}쪽${x.z3 ? `(${x.z3})` : ''}`).join(' · ')}\n`;
   return { html, txt, age };
 }
 (() => { const [y0, m0] = TG.ymd(gaToday()), def = m0 >= 10 ? y0 + 1 : y0;
   $('#isyear').innerHTML = [0, 1, 2, 3, 4].map(k => y0 + k).map(y => `<option value="${y}" ${y === def ? 'selected' : ''}>${y}년 ${TG.yearGz(y)}(${Luck.TTI[TG.yearGz(y)[1]]}띠 해)</option>`).join(''); })();
 const D8 = ['서북', '북', '동북', '서', '중앙', '동', '서남', '남', '동남'];
-const GMK = ['× 흉', '△ 평', '○ 길'];
+const GMK = s => s.nomark ? '피함 권함' : ['× 흉', '△ 평', '○ 길'][s.g];
 function runIsa() {
   $('#err').textContent = '';
   const box = $('#isaout'), nm = $('#clabel').value.trim() || '손님', y = +$('#isyear').value; let P;
@@ -1494,14 +1493,14 @@ function runIsa() {
   try { P = [tkPerson(clientSnap(), nm), ...st.tkx.map(r => tkPerson(r, r.label))]; } catch (m) { stop(m); return; }
   P.forEach(p => { p.age = TG.ageIn(p.n, y); if (p.age > 0) p.t = TG.isa(p.age, p.sex); });
   const no = P.find(p => !p.t); if (no) { stop(`'${no.label}' 은(는) ${y}년에 아직 태어나지 않았습니다. 생년월일을 확인해 주십시오.`); return; }
-  const many = P.length > 1, dirs = TG.yearDirs(y), avoid = d => dirs.filter(x => x.dir === d && (x.k === '대장군' || x.k === '삼살')).map(x => x.k + '방');
+  const many = P.length > 1, dirs = TG.yearDirs(y), ss = dirs.find(x => x.k === '삼살'), avoid = d => [...dirs.filter(x => x.dir === d && (x.k === '대장군' || x.k === '삼살')).map(x => x.k + '방'), ...(ss.half.includes(d) ? ['삼살방 절반'] : [])];
   const L = D8.filter(d => d !== '중앙').map(d => { const w = P.map(p => ({ label: p.label, ...p.t[d] })); return { d, w, g: Math.min(...w.map(x => x.g)), mom: w.some(x => x.mom), av: avoid(d) }; });
   const ord = (a, b) => a.av.length - b.av.length;
   const good = L.filter(x => !x.mom && x.g === 2).sort(ord), fair = L.filter(x => !x.mom && x.g === 1).sort(ord), bad = L.filter(x => !x.mom && x.g === 0), mom = L.filter(x => x.mom);
   const who = x => x.w.map(w => `${many ? esc(w.label) + ': ' : ''}<b>${w.k}방</b><span class="serif">(${w.hj})</span>${w.mom ? ' <b style="color:var(--fire)">※몸진방</b>' : ''} — ${w.d}`).join('<br>');
   const li = (x, extra) => `<div><b style="font-size:18px">${x.d}쪽</b><p>${who(x)}</p>${x.av.length ? `<div class="tkm"><span class="no">그해 ${x.av.join(' · ')}</span></div>` : ''}${extra || ''}</div>`;
   const sec = (t, sub, A) => A.length ? `<h3 class="rp-h">${t}</h3>${sub ? `<p class="mute" style="margin:0">${sub}</p>` : ''}<div class="isr">${A.map(x => li(x)).join('')}</div>` : '';
-  const map = p => `<div class="cmp" role="group" aria-label="${esc(p.label)} 이사방위">${D8.map(d => { const s = p.t[d]; return `<div class="g${s.g}${s.mom ? ' mom' : ''}${d === '중앙' ? ' mid' : ''}"><small>${d === '중앙' ? '중앙 (금년 신수)' : d}</small><b>${s.k}</b><span class="mk">${s.mom ? (d === '중앙' ? `※ ${GMK[s.g]}` : '※ 못 감') : GMK[s.g]}</span>${avoid(d).map(a => `<i>${a}</i>`).join('')}</div>`; }).join('')}</div>`;
+  const map = p => `<div class="cmp" role="group" aria-label="${esc(p.label)} 이사방위">${D8.map(d => { const s = p.t[d]; return `<div class="g${s.g}${s.mom ? ' mom' : ''}${d === '중앙' ? ' mid' : ''}"><small>${d === '중앙' ? '중앙 (금년 신수)' : d}</small><b>${s.k}</b><span class="mk">${s.mom ? (d === '중앙' ? `※ ${GMK(s)}` : '※ 못 감') : GMK(s)}</span>${avoid(d).map(a => `<i>${a}</i>`).join('')}</div>`; }).join('')}</div>`;
   const from = TG.newYear(y), to = TG.newYear(y + 1) - 1, main = recSaju(clientSnap()), yi = main ? yInfo(clientSnap(), main.pillars[0].gz, y) : null;
   const momMid = P.filter(p => p.t['중앙'].mom).map(p => p.label);
   const html = `<div class="card rp"><h2>이사방위 (移徙方位)</h2>
@@ -1511,15 +1510,15 @@ function runIsa() {
     ${momMid.length ? `<div class="warn"><b>※ ${esc(momMid.join(', '))} — ${y}년에는 몸진이 중앙에 들었습니다.</b><br>중앙은 이사 가는 방위가 아니라 금년 신수와 관련된 자리이니, 이사 자체를 신중히 보십시오.</div>` : ''}
     ${P.map(p => `${many ? `<h3 class="rp-h">${esc(p.label)}</h3>` : ''}${map(p)}`).join('')}
     <p class="mute" style="margin:0">지도와 같이 위쪽이 북쪽입니다.</p>
-    ${good.length ? '' : `<div class="warn">${many ? '모두에게 똑같이 길한 방위는 없습니다.' : '길한 방위가 없습니다.'}${fair.length ? ' 아래 평(△) 방위를 살펴보십시오.' : ' 그해에는 이사를 미루거나, 중심이 되는 분을 기준으로 다시 보십시오.'}</div>`}
-    ${sec(many ? '모두에게 좋은 방위' : '좋은 방위', good.some(x => x.av.length) ? '대장군방·삼살방이 겹친 방위는 뒤에 놓았습니다.' : '', good)}
-    ${sec('평(△) 방위', '흉은 아니나 뜻이 좋지 않으니 되도록 피하는 것이 좋습니다.', fair)}
-    ${sec('피할 방위', '', [...mom, ...bad])}
+    ${good.length ? '' : `<div class="warn">${many ? '모두에게 똑같이 길한 방위는 없습니다.' : '길한 방위가 없습니다.'}${fair.length ? ' 꼭 이사해야 하면 아래 "피하는 것이 좋은 방위" 중에서 신중히 고르십시오.' : ' 그해에는 이사를 미루거나, 중심이 되는 분을 기준으로 다시 보십시오.'}</div>`}
+    ${sec(many ? '모두에게 좋은 방위' : '좋은 방위', good.some(x => x.av.length) ? '대장군방·삼살방이 겹친 방위는 뒤에 놓았습니다.' + (good.some(x => x.av.includes('삼살방 절반')) ? ` "삼살방 절반"은 ${ss.dir}쪽에 붙은 절반만 해당하니, 나침반이 ${ss.deg} 안에 들면 피하십시오.` : '') : '', good)}
+    ${sec('피하는 것이 좋은 방위', '흉방만큼은 아니나 뜻이 좋지 않으니 되도록 피하십시오.', fair)}
+    ${sec('가지 말아야 할 방위', '', [...mom, ...bad])}
     <h3 class="rp-h">중앙 — 금년 신수</h3><div class="isr">${P.map(p => { const s = p.t['중앙']; return `<div>${many ? esc(p.label) + ': ' : ''}<b>${s.k}</b><span class="serif">(${s.hj})</span> — ${s.d}</div>`; }).join('')}</div>
     ${copyHTML('이사방위 글로 복사')}</div>${yi ? yi.html : ''}`;
   const ln = x => `· ${x.d}쪽 — ${x.w.map(w => (many ? w.label + ' ' : '') + w.k + '방').join(', ')}${x.av.length ? ` (그해 ${x.av.join('·')})` : ''}`;
   const ts = (t, A) => A.length ? `\n◆ ${t}\n${A.map(ln).join('\n')}\n` : '';
-  const txt = `【 ${y}년 이사방위 】 ${P.map(p => `${p.label} ${p.age}살`).join(' · ')}\n지금 사는 집에서 본 방위입니다. (${dstr(from)} ~ ${dstr(to)})\n` + ts('좋은 방위', good) + ts('평 방위 — 되도록 피하십시오', fair) + ts('피할 방위', bad)
+  const txt = `【 ${y}년 이사방위 】 ${P.map(p => `${p.label} ${p.age}살`).join(' · ')}\n지금 사는 집에서 본 방위입니다. (${dstr(from)} ~ ${dstr(to)})\n` + ts('좋은 방위', good) + ts('피하는 것이 좋은 방위', fair) + ts('흉한 방위', bad)
     + (mom.length ? `\n◆ 가지 말아야 할 방위 (몸진방)\n${mom.map(x => `· ${x.d}쪽 — 큰 사고를 조심해야 하니 피하십시오.`).join('\n')}\n` : '') + (yi ? '\n' + yi.txt : '');
   box.innerHTML = html; box.hidden = false; copyBtn(box, txt); box.scrollIntoView({ behavior: 'smooth' });
 }
