@@ -100,8 +100,11 @@ const Taegil = (() => {
   const yearGz = y => { const i = (((y - 4) % 60) + 60) % 60; return G[i % 10] + Z[i % 12]; };
   const napeum = g => { for (let i = 0; i < 60; i++) if (G[i % 10] + Z[i % 12] === g) return NAP[i >> 1]; return ''; };
   const ZD = { 子: '북', 丑: '동북', 寅: '동북', 卯: '동', 辰: '동남', 巳: '동남', 午: '남', 未: '서남', 申: '서남', 酉: '서', 戌: '서북', 亥: '서북' };
-  // 삼살은 12지 세 칸(90도)에 걸칩니다. half: 절반만 걸치는 양옆 방위
-  const SAMSAL = { 남: { dir: '남', z3: '사·오·미', deg: '135~225도', half: ['동남', '서남'] }, 서: { dir: '서', z3: '신·유·술', deg: '225~315도', half: ['서남', '서북'] }, 북: { dir: '북', z3: '해·자·축', deg: '315~45도', half: ['서북', '동북'] }, 동: { dir: '동', z3: '인·묘·진', deg: '45~135도', half: ['동북', '동남'] } };
+  // 삼살은 12지 세 칸(한 칸 30도)입니다. zs: 칸마다 방위와 나침반 각도
+  const ZK = '자축인묘진사오미신유술해';
+  const zBang = z => { const i = Z.indexOf(z), a = (i * 30 + 345) % 360; return { z, name: `${ZK[i]}(${z})방`, dir: ZD[z], deg: `${a}~${(a + 30) % 360}도` }; };
+  const samsal = (dir, zs, deg) => ({ dir, deg, zs: [...zs].map(zBang) });
+  const SAMSAL = { 남: samsal('남', '巳午未', '135~225도'), 서: samsal('서', '申酉戌', '225~315도'), 북: samsal('북', '亥子丑', '315~45도'), 동: samsal('동', '寅卯辰', '45~135도') };
   const pickZ = (z, m) => m[Object.keys(m).find(k => k.includes(z))];
   function yearDirs(y) {
     const z = yearGz(y)[1], i = Z.indexOf(z), at = k => Z[(i + k + 12) % 12];
