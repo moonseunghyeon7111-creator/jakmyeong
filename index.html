@@ -1324,11 +1324,33 @@ function snapSaju(r) {
   return E.saju({ cal: 'solar', y: sd[0], m: sd[1], d: sd[2], timeKnown: known, hh, mm, branch: r.tmode === 'branch' ? +r.branch : null, lon: LON, tz: E.koreaTz(...sd), dst: false, sect: +(r.sect || 1), gender: r.gender }, window);
 }
 const getDaily = () => { try { return JSON.parse(localStorage.getItem('sodo-daily') || 'null'); } catch (e) { return null; } };
+// 별점과 충·형·원진·합을 함께 보고 그날 전체를 한 문장으로 잇습니다
+const NOTE_D = { '일지와 합하는 날': '사람과 잘 어울리고 도움을 얻기 쉽습니다.' };
+const STRONG = { '일지를 충하는 날': '일지를 충하니', '일지를 형하는 날': '일지를 형하니', '삼형의 날': '삼형이 드니' };
+const dayBad = x => x.st <= 2 || x.notes.some(n => STRONG[n.t]); // 주간·달 화면에서 조심할 날
+const dayGood = x => x.st >= 4 && !dayBad(x);
+function dayLine(x) {
+  const has = t => x.notes.some(n => n.t === t), sk = ['삼형의 날', '일지를 충하는 날', '일지를 형하는 날'].filter(has), hap = has('일지와 합하는 날');
+  if (sk.length) {
+    const why = STRONG[sk[0]];
+    return (x.st >= 4 ? `기운은 나를 돕지만 ${why}, 하던 일은 이어 가되 큰 결정은 미루고 몸과 말을 조심하십시오.`
+      : x.st === 3 ? `큰 탈은 없으나 ${why}, 몸과 말을 조심해야 하는 날입니다.`
+      : `기운도 무거운데 ${why}, 무리하지 말고 조용히 지내야 하는 날입니다.`) + (hap ? ' 사람과의 인연도 함께 닿는 날이니, 말만 부드럽게 하면 도움을 얻습니다.' : '');
+  }
+  const won = has('원진의 날'), par = has('부모 자리를 충하는 날');
+  if (won || par) {
+    const w = [won ? '가까운 사람과 서운해지지 않게 말을 부드럽게 하십시오' : '', par ? '부모님·윗사람을 살피십시오' : ''].filter(Boolean).join('. 또 ');
+    return (x.st >= 4 ? '기운이 나를 돕는 날이니 하던 일을 밀고 나가되, ' : x.st === 3 ? '크게 나쁠 것은 없는 날이지만, ' : '기운이 무거운 날이니 무리하지 말고, ') + w + '.' + (hap ? ' 마음을 열면 사람의 도움도 있습니다.' : '');
+  }
+  if (x.st >= 4) return hap ? '기운도 사람도 나를 돕는 날이니, 약속과 미뤄 둔 일을 이날 밀고 나가십시오.' : '전체 기운이 나를 돕는 날이니 미뤄 둔 일을 밀고 나가십시오.';
+  if (x.st <= 2) return hap ? '기운은 무겁지만 사람의 도움이 있는 날이니, 혼자 무리하지 말고 함께 풀어 가십시오.' : '전체 기운이 나에게 부담이 되는 날이니 무리하지 말고 조심스럽게 지내십시오.';
+  return hap ? '무난한 가운데 사람과 잘 어울리는 날입니다.' : '무난한 날입니다.';
+}
 function ijCard(sj, x, big) {
   const t = X.IJ[x.tg];
   return `<p class="dg">${x.m}월 ${x.d}일(${x.wd}) ${x.gz}일 <span class="stars">${starTxt(x.st)}</span></p>
-    <p class="lead" style="margin:4px 0"><b>"${t.one}"</b> — 일간 ${sj.pillars[2].gz[0]}에게 <b>${x.tg}</b>의 날입니다. ${x.st >= 4 ? '전체 기운이 나를 돕는 날이니 미뤄 둔 일을 밀고 나가십시오.' : x.st <= 2 ? '전체 기운이 나에게 부담이 되는 날이니 무리하지 말고 조심스럽게 지내십시오.' : '무난한 날입니다.'}</p>
-    ${x.notes.map(n => `<div class="ijnote${n.bad ? '' : ' good'}"><b>${n.t}</b> · ${n.d}</div>`).join('')}
+    <p class="lead" style="margin:4px 0"><b>"${t.one}"</b> — 일간 ${sj.pillars[2].gz[0]}에게 <b>${x.tg}</b>의 날입니다. ${dayLine(x)}</p>
+    ${x.notes.map(n => `<div class="ijnote${n.bad ? '' : ' good'}"><b>${n.bad ? '조심할 것' : '좋은 점'}</b> · ${NOTE_D[n.t] && x.st <= 3 ? NOTE_D[n.t] : n.d}</div>`).join('')}
     ${big ? `<div class="ijrow"><b>일</b><span>${t.work}</span></div><div class="ijrow"><b>재물</b><span>${t.money}</span></div><div class="ijrow"><b>사람</b><span>${t.rel}</span></div>` : ''}
     <div class="ijrow"><b>한마디</b><span>${t.tip}</span></div>
     ${x.hours.length ? `<div class="ijrow"><b>좋은 때</b><span>${x.hours.join(', ')}</span></div>` : ''}
@@ -1340,7 +1362,7 @@ const TGG = t => ({ 비견: '비겁', 겁재: '비겁', 식신: '식상', 상관
 function weekSum(w) {
   const avg = w.reduce((a, x) => a + x.s, 0) / w.length, st = Luck.stars(avg);
   const cnt = {}; w.forEach(x => cnt[TGG(x.tg)] = (cnt[TGG(x.tg)] || 0) + 1); const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
-  const bad = w.filter(x => x.st <= 2 || x.notes.some(n => n.bad && /충|형|삼형/.test(n.t))), good = w.filter(x => x.st >= 4 && !bad.includes(x));
+  const bad = w.filter(dayBad), good = w.filter(dayGood);
   const f = w.slice(0, 3).reduce((a, x) => a + x.s, 0) / 3, b = w.slice(4).reduce((a, x) => a + x.s, 0) / 3;
   const md = x => `${x.m}/${x.d}(${x.wd})`;
   const tone = st >= 4 ? '전체적으로 기운이 나를 돕는 좋은 한 주입니다.' : st >= 3 ? '좋은 날과 조심할 날이 섞인 무난한 한 주입니다.' : '전체적으로 기운이 무거운 한 주라, 무리하지 말고 조심스럽게 지내는 것이 좋습니다.';
@@ -1352,7 +1374,7 @@ function weekSum(w) {
 }
 function weekTable(w, sj) {
   const T0 = todayYmd().join(), isT = x => [x.y, x.m, x.d].join() === T0, op = Math.max(0, w.findIndex(isT)); // 오늘이 있으면 오늘, 없으면 첫날을 펼쳐 둡니다
-  const best = [...w].sort((a, b) => b.s - a.s)[0], worst = [...w].sort((a, b) => a.s - b.s)[0];
+  const best = [...(w.some(dayGood) ? w.filter(dayGood) : w)].sort((a, b) => b.s - a.s)[0], worst = [...w].sort((a, b) => a.s - b.s)[0];
   return `<table class="wk"><tr><th>날짜</th><th>일진</th><th>운</th><th class="l">한마디</th></tr>${w.map((x, i) => `<tr class="wkr ${i === op ? 'open ' : ''}${isT(x) ? 'today' : ''}" data-i="${i}" role="button" tabindex="0" aria-expanded="${i === op}"><td>${x.m}/${x.d}(${x.wd}) <span class="wkarr">▼</span>${isT(x) ? '<br><span class="nowb">오늘</span>' : ''}</td><td>${x.gz}</td><td class="stars">${starTxt(x.st)}</td><td class="l">${X.IJ[x.tg].one}${x.notes.some(n => n.bad) ? ' ⚠️' : ''}</td></tr><tr class="wkd" ${i === op ? '' : 'hidden'}><td colspan="4" class="l">${ijCard(sj, x, true)}</td></tr>`).join('')}</table><p class="mute" style="margin:6px 0 0;font-size:14px">👆 날짜를 누르면 그날 일진이 펼쳐지고, 다시 누르면 접힙니다.</p>
     ${w.length < 3 ? '' : `<p style="margin:8px 0 0">👍 <b>가장 좋은 날:</b> ${best.m}/${best.d}(${best.wd}) — ${X.IJ[best.tg].one}<br>⚠️ <b>조심할 날:</b> ${worst.m}/${worst.d}(${worst.wd}) — ${(worst.notes.find(n => n.bad) || {}).t || X.IJ[worst.tg].one}</p>`}`;
 }
@@ -1384,7 +1406,7 @@ function showDrill(d) {
   const mi = +k[1], M = D.r.months[mi], W = monWeeks(D.rg[mi]), box = $('#drillout');
   const crumb = tail => `<nav class="crumb" aria-label="지금 보는 곳"><button type="button" data-to="">${D.y}년 신수</button><span>›</span>${tail}</nav>`;
   if (k[2] == null) {
-    const rows = W.map((w, i) => { const x = daysOf(D.sj, w), s = weekSum(x), hi = x.filter(v => v.st >= 4).length, lo = x.filter(v => v.st <= 2).length; return { w, i, s, t: `좋은 날 ${hi}일 · 조심할 날 ${lo}일${x.length < 7 ? ` (${x.length}일뿐인 주)` : ''}` }; });
+    const rows = W.map((w, i) => { const x = daysOf(D.sj, w), s = weekSum(x), hi = x.filter(dayGood).length, lo = x.filter(dayBad).length; return { w, i, s, t: `좋은 날 ${hi}일 · 조심할 날 ${lo}일${x.length < 7 ? ` (${x.length}일뿐인 주)` : ''}` }; });
     box.innerHTML = `<div class="card rp">${crumb(`<b>${M.n}월</b>`)}<h2>${D.y}년 ${M.n}월 신수</h2>
       <p class="mute" style="margin:-4px 0 8px">${esc(D.nm)} · ${M.gz}월 · 양력 ${rgTxt(D.rg[mi])}</p><div class="stars">${starTxt(M.st)}</div>
       <p class="lead">${X.SIN[M.tg].month}${M.note ? `<br><b>${M.note}</b>` : ''}</p>
